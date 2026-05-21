@@ -1,2 +1,170 @@
-# Indigo-MacManager
-A suite of tools for Indigo Domotics to help with macOS related management
+# MacManager for Indigo
+
+A comprehensive macOS system management plugin for [Indigo Domotics](https://www.indigodomo.com/). MacManager exposes a wide range of macOS internals — CPU, memory, disk, applications, network, UPS, Time Machine, thermal pressure, and more — as Indigo devices, with triggers and actions for full home-automation integration.
+
+Built and maintained by [Durosity](https://github.com/Durosity).
+
+---
+
+## Features at a glance
+
+MacManager bundles **17 device types** covering most of what you might want to know about (or do to) a Mac running Indigo:
+
+| Category | Devices |
+|---|---|
+| System | System Monitor, Battery Monitor, Power Adapter Monitor, Thermal Pressure Monitor, Caffeinate |
+| Storage & backups | Volume Monitor, Time Machine Backup Monitor |
+| Apps & processes | Application Monitor, Process Monitor |
+| Network | Network Interface, WiFi Monitor, VPN Status Monitor, Internet Connectivity Monitor, Host Ping Monitor, Port/Service Reachability, Internet Speed Test |
+| Hardware | UPS Monitor (NUT / apcupsd) |
+
+Each device exposes meaningful Indigo states, ready to be used in triggers, action groups, control pages and HomeKit (via the HomeKit Bridge plugin) where applicable.
+
+---
+
+## Requirements
+
+- **Indigo 2022.1 or later** (Server API 3.0+)
+- **macOS 12 Monterey or later** (some features require newer versions, see notes below)
+- Python 3 (bundled with Indigo)
+- The `psutil` library — bundled inside the plugin
+
+Optional, depending on which devices you use:
+
+- **UPS Monitor**: a running [NUT](https://networkupstools.org/) (Network UPS Tools) or [apcupsd](http://www.apcupsd.org/) daemon
+- **Internet Speed Test**: macOS 12+ for `networkQuality` (default), or [Ookla speedtest CLI](https://www.speedtest.net/apps/cli) for the alternative method
+
+---
+
+## Installation
+
+1. Download the latest `MacManager_v*.indigoplugin.zip` from the [Releases](https://github.com/Durosity/MacManager/releases) page.
+2. Unzip — you should get a `MacManager v*.indigoplugin` bundle.
+3. Double-click the bundle. Indigo will prompt you to install it.
+4. Enable the plugin and create devices via **Indigo → New Device → Type → MacManager**.
+
+---
+
+## Device types
+
+### System Monitor
+Reports CPU, memory and disk usage for the Mac. Configurable update interval. Useful for triggering actions when load spikes, disks fill up, etc.
+
+### Volume Monitor
+Watches a specific mount point. Triggers `volumeMounted` / `volumeUnmounted` with optional delay (handy for ignoring transient unmounts during sleep/wake cycles). Includes actions to `ejectVolume`, `mountVolume`, and `cancelVolumeUnmountTriggers` (useful in pre-sleep automations).
+
+### Application Monitor
+Tracks whether a specific .app is running. Triggers on start/stop with optional delay. Actions: `launchApplication`, `quitApplication`, `restartApplication`.
+
+### Process Monitor
+Like Application Monitor but for arbitrary process names. Triggers on start/stop. Action: `killProcess`.
+
+### Network Interface
+Reports up/down status, IP, MAC address, and traffic stats for a named interface (`en0`, `utun3`, etc.). Triggers on interface up/down with optional delay/repeat.
+
+### UPS Monitor
+Reads battery level, runtime, load and online/on-battery status from a running NUT (`upsc`) or apcupsd (`apcaccess`) instance. Works with most consumer and prosumer UPS hardware.
+
+### Caffeinate
+Wraps `caffeinate` to prevent your Mac sleeping. Toggle from Indigo, scenes or schedules. Detects when something else has already engaged caffeinate (external triggers).
+
+### Battery Monitor
+For MacBooks: battery percentage, time remaining, charging state, charge cycle count, and battery health.
+
+### Power Adapter Monitor
+Tracks whether the AC adapter is connected. Triggers on connect/disconnect — great for laptop-on-the-go automations.
+
+### WiFi Network Monitor
+SSID, BSSID, RSSI, channel and security type for the active Wi‑Fi connection. Triggers when the SSID changes.
+
+### VPN Status Monitor
+Detects whether one of macOS's configured VPN connections is active. Triggers on connect/disconnect.
+
+### Internet Connectivity Monitor
+Continuously pings a configurable list of targets (default `1.1.1.1, 8.8.8.8, 9.9.9.9`) to determine whether your internet connection is up, and looks up WAN IPv4 / IPv6 (via ipify, icanhazip or OpenDNS) plus LAN IPv4 / IPv6, the primary network interface, and the default gateway. Configurable failure threshold debounces flaky pings. Triggers: `internetOnline`, `internetOffline` (with delay/repeat), `wanIPChanged` (filterable by IP family — handy for dynamic-IP notifications).
+
+### Host Ping Monitor
+Pings a single specific host on its own schedule, with separate up/down hysteresis thresholds (e.g. 3 consecutive failures to declare down, 2 successes to declare up — so a single lucky reply doesn't bounce state). Tracks total checks, total failures and uptime percentage. Triggers: `hostUp`, `hostDown` (with delay/repeat). Actions: `forceHostPingCheck`, `resetHostPingStats`.
+
+### Port/Service Reachability
+TCP-level reachability check for `host:port`. Works on hostnames or IPs, IPv4 or IPv6 (via `getaddrinfo`). Captures `responseTimeMs`, `resolvedAddress` and `lastError`. Perfect for monitoring specific services like Plex (`32400`), the Indigo Web Server (`8176`), or your router admin interface.
+
+### Internet Speed Test
+Runs full upload/download speed tests with two backend options:
+
+- **`networkQuality`** (default) — Apple's built-in tool. Reports throughput, idle/loaded latency, and **RPM responsiveness** (a measure of how the network behaves under load — high RPM = low bufferbloat).
+- **Ookla speedtest** — install separately via Homebrew. Comparable to fast.com / speedtest.net results.
+
+Configurable run interval (default every 6 hours — speed tests saturate the link for 15–30 seconds, so don't be tempted to run them more often than needed). Includes low-speed-threshold triggers and a manual `runSpeedTestNow` action. Runs in a background thread so it never blocks other devices.
+
+### Time Machine Backup Monitor
+Reads `tmutil status`, `tmutil latestbackup` and `tmutil destinationinfo`. Tracks running state, percent complete, current phase, last backup time, hours since last backup, staleness flag (configurable threshold, default 48 hours), backup destination name and availability. Triggers: `timeMachineStarted`, `timeMachineFinished`, `timeMachineStale`. Actions: `timeMachineStartBackup`, `timeMachineStopBackup`.
+
+### Thermal Pressure Monitor
+Reads thermal pressure level and CPU speed limit percentage from `pmset -g therm`. Tells you when macOS is throttling the CPU due to heat — useful for catching sustained high load before it shows up as performance problems elsewhere. The pressure level is one of `Nominal` (no throttling), `Moderate` (75-99% CPU), `Heavy` (50-74%), or `Trapping` (severe). Configurable warning threshold with `thermalWarning` / `thermalNormal` triggers. No special permissions required.
+
+---
+
+## Global actions
+
+Beyond the per-device actions noted above, MacManager provides system-wide actions:
+
+- **Sleep System** / **Restart System** / **Shutdown System**
+- **Lock Screen**
+- **Set System Volume** / **Mute/Unmute System**
+- **Run Shell Command** — execute arbitrary shell commands from Indigo
+- **Read Clipboard to Variable** — capture clipboard contents into an Indigo variable
+- **Backup Indigo Database** — trigger an Indigo backup on demand
+
+---
+
+## Architecture notes
+
+A few design decisions that may be relevant if you're contributing or extending:
+
+- **Event-driven where possible**, polled where necessary. Update intervals are per-device and tunable in the device config.
+- **Sensor relay devices** for boolean/online-style monitors so they work cleanly with the HomeKit Bridge plugin (online = closed contact, offline = open contact).
+- **Background thread for speed tests** — they take 15–30 seconds and would otherwise block other device updates.
+- **Absolute paths** for system tools like `/sbin/ping`, `/sbin/route`, `/usr/bin/networkQuality` because Indigo's plugin host PATH doesn't reliably include `/sbin`.
+- **Debounced state transitions** for online/offline-style sensors via configurable failure thresholds — single dropped packets don't bounce state.
+- **Clean shutdown** with per-device tracker cleanup in `deviceStopComm`.
+
+---
+
+## Permissions and security
+
+Some functionality requires elevated privileges:
+
+| Feature | Requirement |
+|---|---|
+| Sleep/restart/shutdown | macOS may show permission prompts on first use |
+| Caffeinate | None — runs as the Indigo user |
+| `Run Shell Command` | Runs as the user that owns the Indigo process |
+
+---
+
+## Contributing
+
+Issues, feature requests and pull requests are welcome at [github.com/Durosity/MacManager](https://github.com/Durosity/MacManager).
+
+When opening an issue, please include:
+
+1. macOS version and Mac model (Intel / Apple Silicon)
+2. Indigo version
+3. MacManager plugin version
+4. A device dump (right-click device → **Copy Device Info to Clipboard**) for any device that's misbehaving
+5. The Indigo log output with **debug logging enabled** on the plugin
+
+---
+
+## Licence
+
+Released under the [MIT Licence](LICENSE).
+
+---
+
+## Acknowledgements
+
+- Built on [Indigo Domotics](https://www.indigodomo.com/) by Perceptive Automation
+- Uses [psutil](https://github.com/giampaolo/psutil) for cross-platform system metrics
+- macOS's `networkQuality` speed test methodology is documented in [IETF draft-ietf-ippm-responsiveness](https://datatracker.ietf.org/doc/draft-ietf-ippm-responsiveness/)
