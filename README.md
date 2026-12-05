@@ -27,7 +27,7 @@ Each device exposes meaningful Indigo states, ready to be used in triggers, acti
 - **Indigo 2022.1 or later** (Server API 3.0+)
 - **macOS 12 Monterey or later** (some features require newer versions, see notes below)
 - Python 3 (bundled with Indigo)
-- The `psutil` library — bundled inside the plugin
+- The `psutil` library — installed automatically by Indigo from the plugin's `requirements.txt`
 
 Optional, depending on which devices you use:
 
@@ -38,8 +38,8 @@ Optional, depending on which devices you use:
 
 ## Installation
 
-1. Download the latest `MacManager_v*.indigoplugin.zip` from the [Releases](https://github.com/Durosity/MacManager/releases) page.
-2. Unzip — you should get a `MacManager v*.indigoplugin` bundle.
+1. Download the latest `MacManager.indigoPlugin.*.zip` from the [Releases](https://github.com/durosity/Indigo-MacManager/releases) page.
+2. Unzip — you should get a `MacManager.indigoplugin` bundle.
 3. Double-click the bundle. Indigo will prompt you to install it.
 4. Enable the plugin and create devices via **Indigo → New Device → Type → MacManager**.
 
@@ -105,6 +105,23 @@ Reads thermal pressure level and CPU speed limit percentage from `pmset -g therm
 
 ---
 
+## SQL Logger history (v1.6.3+)
+
+Several MacManager devices update states on every poll (counters, timestamps, CPU and memory figures). With Indigo's SQL Logger enabled, each of those updates writes a history row, which can grow `indigo_history.sqlite` very quickly.
+
+From v1.6.3, MacManager sets each device's `sqlLoggerIgnoreStates` property when the device starts, so SQL Logger skips the noisy states. If only ignored states change, SQL Logger writes no row at all. The property is only written when it needs to change, and existing history is not removed.
+
+Each affected device type has an opt-in checkbox at the bottom of its config, **off by default**:
+
+| Device | Default (box off) | Box on |
+|---|---|---|
+| System Monitor | Nothing recorded | Metrics recorded; `displayStatus`, `uptimeHours` ignored |
+| Application Monitor | Running/stopped and PID only (`cpuPercent`, `memoryMB`, `displayStatus` ignored) | CPU and memory recorded too |
+| Network Interface | Up/down, errors and drops only | `sentMBps` / `recvMBps` recorded too (cumulative totals and packet counters always ignored) |
+| Host Ping Monitor | Up/down, failed pings and packet loss only | `latencyMs` recorded too (`uptimePercent`, `consecutiveSuccesses`, `totalChecks`, `lastUpTime`, `displayStatus` always ignored) |
+
+---
+
 ## Global actions
 
 Beyond the per-device actions noted above, MacManager provides system-wide actions:
@@ -145,7 +162,7 @@ Some functionality requires elevated privileges:
 
 ## Contributing
 
-Issues, feature requests and pull requests are welcome at [github.com/Durosity/MacManager](https://github.com/Durosity/MacManager).
+Issues, feature requests and pull requests are welcome at [github.com/durosity/Indigo-MacManager](https://github.com/durosity/Indigo-MacManager).
 
 When opening an issue, please include:
 
@@ -154,6 +171,14 @@ When opening an issue, please include:
 3. MacManager plugin version
 4. A device dump (right-click device → **Copy Device Info to Clipboard**) for any device that's misbehaving
 5. The Indigo log output with **debug logging enabled** on the plugin
+
+---
+
+## Changelog
+
+### v1.6.3
+- SQL Logger history reduction: noisy states on System Monitor, Application Monitor, Network Interface and Host Ping Monitor are excluded from SQL Logger via `sqlLoggerIgnoreStates`, with per-device opt-in checkboxes (see above).
+- Plugin URL in Info.plist now points at this repository.
 
 ---
 

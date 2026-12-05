@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<MenuItems>
+    <MenuItem id="showDebugInfo">
+        <Name>Toggle Debug Logging</Name>
+        <CallbackMethod>toggleDebugging</CallbackMethod>
+    </MenuItem>
+    <MenuItem id="showPendingTriggers">
+        <Name>Show Pending Delayed Triggers</Name>
+        <CallbackMethod>showPendingTriggers</CallbackMethod>
+    </MenuItem>
+</MenuItems>

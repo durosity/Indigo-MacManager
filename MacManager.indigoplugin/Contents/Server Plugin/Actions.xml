@@ -1,0 +1,315 @@
+<?xml version="1.0"?>
+<Actions>
+    <!-- Application Control Actions -->
+    <Action id="launchApplication" deviceFilter="self.applicationMonitor">
+        <CallbackMethod>launchApplication</CallbackMethod>
+        <Name>Launch Application</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Launches the selected application.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="quitApplication" deviceFilter="self.applicationMonitor">
+        <CallbackMethod>quitApplication</CallbackMethod>
+        <Name>Quit Application</Name>
+        <ConfigUI>
+            <Field id="forceQuit" type="checkbox" defaultValue="false">
+                <Label>Force Quit:</Label>
+            </Field>
+            <Field id="relaunchAfter" type="textfield" defaultValue="0">
+                <Label>Relaunch after X seconds (0=never):</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="restartApplication" deviceFilter="self">
+        <Name>Restart Application</Name>
+        <ConfigUI>
+            <Field id="appName" type="textfield" defaultValue="">
+                <Label>Application Name:</Label>
+            </Field>
+            <Field id="waitTime" type="textfield" defaultValue="2">
+                <Label>Wait Time (seconds):</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Process Control Actions -->
+    <Action id="killProcess" deviceFilter="self">
+        <Name>Kill Process</Name>
+        <ConfigUI>
+            <Field id="killBy" type="menu" defaultValue="name">
+                <Label>Kill By:</Label>
+                <List>
+                    <Option value="name">Process Name</Option>
+                    <Option value="pid">Process ID</Option>
+                </List>
+            </Field>
+            <Field id="processName" type="textfield" defaultValue="">
+                <Label>Process Name:</Label>
+            </Field>
+            <Field id="processPid" type="textfield" defaultValue="">
+                <Label>Process ID:</Label>
+            </Field>
+            <Field id="signal" type="menu" defaultValue="TERM">
+                <Label>Signal:</Label>
+                <List>
+                    <Option value="TERM">SIGTERM (graceful)</Option>
+                    <Option value="KILL">SIGKILL (force)</Option>
+                    <Option value="INT">SIGINT (interrupt)</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Volume Control Actions -->
+    <Action id="ejectVolume" deviceFilter="self">
+        <Name>Eject Volume</Name>
+        <ConfigUI>
+            <Field id="mountPoint" type="textfield" defaultValue="/Volumes/">
+                <Label>Mount Point:</Label>
+            </Field>
+            <Field id="force" type="checkbox" defaultValue="false">
+                <Label>Force Eject:</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="mountVolume" deviceFilter="self">
+        <Name>Mount Volume</Name>
+        <ConfigUI>
+            <Field id="volumePath" type="textfield" defaultValue="">
+                <Label>Volume Path or URL:</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- System Power Actions -->
+    <Action id="sleepSystem" deviceFilter="self">
+        <Name>Sleep System</Name>
+        <ConfigUI>
+            <Field id="confirmSleep" type="checkbox" defaultValue="true">
+                <Label>Require confirmation:</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="restartSystem" deviceFilter="self">
+        <Name>Restart System</Name>
+        <ConfigUI>
+            <Field id="confirmRestart" type="checkbox" defaultValue="true">
+                <Label>Require confirmation:</Label>
+            </Field>
+            <Field id="delaySeconds" type="textfield" defaultValue="60">
+                <Label>Delay (seconds):</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="shutdownSystem" deviceFilter="self">
+        <Name>Shutdown System</Name>
+        <ConfigUI>
+            <Field id="confirmShutdown" type="checkbox" defaultValue="true">
+                <Label>Require confirmation:</Label>
+            </Field>
+            <Field id="delaySeconds" type="textfield" defaultValue="60">
+                <Label>Delay (seconds):</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Shell Command Action -->
+    <Action id="runShellCommand" deviceFilter="self">
+        <Name>Run Shell Command</Name>
+        <ConfigUI>
+            <Field id="command" type="textfield" defaultValue="">
+                <Label>Command:</Label>
+            </Field>
+            <Field id="runAsRoot" type="checkbox" defaultValue="false">
+                <Label>Run as root (requires sudo):</Label>
+            </Field>
+            <Field id="captureOutput" type="checkbox" defaultValue="true">
+                <Label>Capture output to variable:</Label>
+            </Field>
+            <Field id="outputVariable" type="textfield" defaultValue="">
+                <Label>Output Variable Name:</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Audio Control Actions -->
+    <Action id="setSystemVolume" deviceFilter="self">
+        <Name>Set System Volume</Name>
+        <ConfigUI>
+            <Field id="volumeLevel" type="textfield" defaultValue="50">
+                <Label>Volume Level (0-100):</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="muteSystem" deviceFilter="self">
+        <Name>Mute/Unmute System</Name>
+        <ConfigUI>
+            <Field id="muteState" type="menu" defaultValue="toggle">
+                <Label>Action:</Label>
+                <List>
+                    <Option value="mute">Mute</Option>
+                    <Option value="unmute">Unmute</Option>
+                    <Option value="toggle">Toggle</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Screen Lock Action -->
+    <Action id="lockScreen" deviceFilter="self">
+        <Name>Lock Screen</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Immediately locks the screen and requires password to unlock.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Clipboard Reader Action -->
+    <Action id="readClipboard" deviceFilter="self">
+        <Name>Read Clipboard to Variable</Name>
+        <ConfigUI>
+            <Field id="variableId" type="menu">
+                <Label>Save to Variable:</Label>
+                <List class="indigo.variables"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Indigo Backup Action -->
+    <Action id="backupIndigo">
+        <CallbackMethod>backupIndigo</CallbackMethod>
+        <Name>Backup Indigo Database</Name>
+        <ConfigUI>
+            <Field id="backupType" type="menu" defaultValue="database">
+                <Label>Backup Type:</Label>
+                <List>
+                    <Option value="database">Database Only</Option>
+                    <Option value="full">Full Library Backup</Option>
+                </List>
+            </Field>
+            <Field id="backupPath" type="textfield" defaultValue="/Users/Shared/Indigo Backups">
+                <Label>Backup Destination Path:</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Cancel Volume Unmount Triggers Action -->
+    <Action id="cancelVolumeUnmountTriggers" deviceFilter="self">
+        <CallbackMethod>cancelVolumeUnmountTriggers</CallbackMethod>
+        <Name>Cancel Volume Unmount Triggers</Name>
+        <ConfigUI>
+            <Field id="volumeDevice" type="menu">
+                <Label>Volume Device:</Label>
+                <List class="self" filter="self.volumeMonitor" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Force Internet Connectivity Check -->
+    <Action id="forceInternetCheck" deviceFilter="self.internetMonitor">
+        <CallbackMethod>forceInternetCheck</CallbackMethod>
+        <Name>Force Connectivity Check</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Immediately re-runs the connectivity ping and WAN/LAN IP lookups.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Force Port Check -->
+    <Action id="forcePortCheck" deviceFilter="self.portMonitor">
+        <CallbackMethod>forcePortCheck</CallbackMethod>
+        <Name>Force Port Check</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Immediately re-tests the port connection.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Time Machine: Start Backup -->
+    <Action id="timeMachineStartBackup" deviceFilter="self.timeMachineMonitor">
+        <CallbackMethod>timeMachineStartBackup</CallbackMethod>
+        <Name>Start Time Machine Backup</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Starts an on-demand Time Machine backup (tmutil startbackup).</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Time Machine: Stop Backup -->
+    <Action id="timeMachineStopBackup" deviceFilter="self.timeMachineMonitor">
+        <CallbackMethod>timeMachineStopBackup</CallbackMethod>
+        <Name>Stop Time Machine Backup</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Stops the currently running Time Machine backup (tmutil stopbackup).</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Force Host Ping Check -->
+    <Action id="forceHostPingCheck" deviceFilter="self.hostPingMonitor">
+        <CallbackMethod>forceHostPingCheck</CallbackMethod>
+        <Name>Force Host Ping Check</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Immediately runs a ping check against the configured host.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Reset Host Ping Statistics -->
+    <Action id="resetHostPingStats" deviceFilter="self.hostPingMonitor">
+        <CallbackMethod>resetHostPingStats</CallbackMethod>
+        <Name>Reset Host Ping Statistics</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Resets totalChecks, totalFailures and the uptime percentage counter.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Run Speed Test Now -->
+    <Action id="runSpeedTestNow" deviceFilter="self.speedTest">
+        <CallbackMethod>runSpeedTestNow</CallbackMethod>
+        <Name>Run Speed Test Now</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Triggers an immediate speed test. Runs asynchronously - states will update when complete.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Force Glances Host Poll -->
+    <Action id="forceGlancesPoll" deviceFilter="self.glancesRemoteHost">
+        <CallbackMethod>forceGlancesPoll</CallbackMethod>
+        <Name>Force Glances Host Poll</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Immediately polls the Glances server and refreshes all states.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <!-- Force DNS Lookup -->
+    <Action id="forceDNSLookup" deviceFilter="self.dnsLookupMonitor">
+        <CallbackMethod>forceDNSLookup</CallbackMethod>
+        <Name>Force DNS Lookup</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Immediately re-resolves the hostname and updates states.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+</Actions>

@@ -1,0 +1,1394 @@
+<?xml version="1.0"?>
+<Devices>
+    <!-- System Monitor Device -->
+    <Device type="custom" id="systemMonitor">
+        <Name>System Monitor</Name>
+        <ConfigUI>
+            <Field id="updateInterval" type="menu" defaultValue="30">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="5">5 seconds</Option>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                </List>
+            </Field>
+            <Field id="sqlLogSep" type="separator"/>
+            <Field id="sqlLogMetrics" type="checkbox" defaultValue="false">
+                <Label>Record metric history in SQL Logger:</Label>
+                <Description>Off: SQL Logger ignores this device entirely. On: CPU, memory, disk, network and load history is recorded (status text and uptime are still ignored).</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="cpuPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>CPU Percentage</TriggerLabel>
+                <ControlPageLabel>CPU</ControlPageLabel>
+            </State>
+            <State id="memoryPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Memory Percentage</TriggerLabel>
+                <ControlPageLabel>Memory</ControlPageLabel>
+            </State>
+            <State id="memoryUsedGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Memory Used (GB)</TriggerLabel>
+                <ControlPageLabel>Memory Used</ControlPageLabel>
+            </State>
+            <State id="memoryAvailableGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Memory Available (GB)</TriggerLabel>
+                <ControlPageLabel>Memory Available</ControlPageLabel>
+            </State>
+            <State id="diskReadMBps">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Disk Read (MB/s)</TriggerLabel>
+                <ControlPageLabel>Disk Read</ControlPageLabel>
+            </State>
+            <State id="diskWriteMBps">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Disk Write (MB/s)</TriggerLabel>
+                <ControlPageLabel>Disk Write</ControlPageLabel>
+            </State>
+            <State id="networkSentMBps">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Network Sent (MB/s)</TriggerLabel>
+                <ControlPageLabel>Network Sent</ControlPageLabel>
+            </State>
+            <State id="networkRecvMBps">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Network Received (MB/s)</TriggerLabel>
+                <ControlPageLabel>Network Recv</ControlPageLabel>
+            </State>
+            <State id="uptimeHours">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Uptime (Hours)</TriggerLabel>
+                <ControlPageLabel>Uptime</ControlPageLabel>
+            </State>
+            <State id="loadAverage1">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Load Average (1 min)</TriggerLabel>
+                <ControlPageLabel>Load 1m</ControlPageLabel>
+            </State>
+            <State id="loadAverage5">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Load Average (5 min)</TriggerLabel>
+                <ControlPageLabel>Load 5m</ControlPageLabel>
+            </State>
+            <State id="loadAverage15">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Load Average (15 min)</TriggerLabel>
+                <ControlPageLabel>Load 15m</ControlPageLabel>
+            </State>
+            <State id="swapPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Swap Percentage</TriggerLabel>
+                <ControlPageLabel>Swap</ControlPageLabel>
+            </State>
+            <State id="swapUsedGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Swap Used (GB)</TriggerLabel>
+                <ControlPageLabel>Swap Used</ControlPageLabel>
+            </State>
+            <State id="cpuUserPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>CPU User %</TriggerLabel>
+                <ControlPageLabel>CPU User</ControlPageLabel>
+            </State>
+            <State id="cpuSystemPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>CPU System %</TriggerLabel>
+                <ControlPageLabel>CPU System</ControlPageLabel>
+            </State>
+            <State id="cpuIdlePercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>CPU Idle %</TriggerLabel>
+                <ControlPageLabel>CPU Idle</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Volume Monitor Device -->
+    <Device type="custom" id="volumeMonitor">
+        <Name>Volume Monitor</Name>
+        <ConfigUI>
+            <Field id="mountPoint" type="textfield" defaultValue="/Volumes/">
+                <Label>Mount Point:</Label>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="60">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                    <Option value="600">10 minutes</Option>
+                </List>
+            </Field>
+            <Field id="alertThreshold" type="textfield" defaultValue="90">
+                <Label>Alert Threshold (%):</Label>
+            </Field>
+            <Field id="includePurgeable" type="checkbox" defaultValue="false">
+                <Label>Include purgeable space:</Label>
+                <Description>Include APFS purgeable space in free space (matches Finder)</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="isMounted">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Mounted</TriggerLabel>
+                <ControlPageLabel>Mounted</ControlPageLabel>
+            </State>
+            <State id="totalGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Total Space (GB)</TriggerLabel>
+                <ControlPageLabel>Total</ControlPageLabel>
+            </State>
+            <State id="usedGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Used Space (GB)</TriggerLabel>
+                <ControlPageLabel>Used</ControlPageLabel>
+            </State>
+            <State id="freeGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Free Space (GB)</TriggerLabel>
+                <ControlPageLabel>Free</ControlPageLabel>
+            </State>
+            <State id="percentUsed">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Percent Used</TriggerLabel>
+                <ControlPageLabel>% Used</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Application Monitor Device -->
+    <Device type="relay" id="applicationMonitor">
+        <Name>Application Monitor</Name>
+        <ConfigUI>
+            <Field id="appName" type="textfield" defaultValue="">
+                <Label>Application Name:</Label>
+            </Field>
+            <Field id="appPath" type="textfield" defaultValue="">
+                <Label>Application Path (optional):</Label>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="10">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="5">5 seconds</Option>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                </List>
+            </Field>
+            <Field id="autoRestart" type="checkbox" defaultValue="false">
+                <Label>Auto-restart if crashes:</Label>
+            </Field>
+            <Field id="forceQuit" type="checkbox" defaultValue="false">
+                <Label>Use Force Quit (killall) instead of graceful quit:</Label>
+            </Field>
+            <Field id="sqlLogSep" type="separator"/>
+            <Field id="sqlLogMetrics" type="checkbox" defaultValue="false">
+                <Label>Record CPU/memory history in SQL Logger:</Label>
+                <Description>Off: only running/stopped and PID changes are recorded. On: CPU and memory history is recorded too.</Description>
+            </Field>
+        </ConfigUI>
+        <States>            <State id="isRunning">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Running</TriggerLabel>
+                <ControlPageLabel>Running</ControlPageLabel>
+            </State>
+            <State id="pid">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Process ID</TriggerLabel>
+                <ControlPageLabel>PID</ControlPageLabel>
+            </State>
+            <State id="cpuPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>CPU Usage</TriggerLabel>
+                <ControlPageLabel>CPU</ControlPageLabel>
+            </State>
+            <State id="memoryMB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Memory Usage (MB)</TriggerLabel>
+                <ControlPageLabel>Memory</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Process Monitor Device -->
+    <Device type="custom" id="processMonitor">
+        <Name>Process Monitor</Name>
+        <ConfigUI>
+            <Field id="processName" type="textfield" defaultValue="">
+                <Label>Process Name:</Label>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="30">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="5">5 seconds</Option>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+        <States>            <State id="isRunning">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Running</TriggerLabel>
+                <ControlPageLabel>Running</ControlPageLabel>
+            </State>
+            <State id="processCount">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Process Count</TriggerLabel>
+                <ControlPageLabel>Count</ControlPageLabel>
+            </State>
+            <State id="totalCpuPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Total CPU Usage</TriggerLabel>
+                <ControlPageLabel>CPU</ControlPageLabel>
+            </State>
+            <State id="totalMemoryMB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Total Memory (MB)</TriggerLabel>
+                <ControlPageLabel>Memory</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Network Interface Device -->
+    <Device type="custom" id="networkInterface">
+        <Name>Network Interface</Name>
+        <ConfigUI>
+            <Field id="interfaceName" type="textfield" defaultValue="en0">
+                <Label>Interface Name:</Label>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="5">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="1">1 second</Option>
+                    <Option value="5">5 seconds</Option>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                </List>
+            </Field>
+            <Field id="sqlLogSep" type="separator"/>
+            <Field id="sqlLogThroughput" type="checkbox" defaultValue="false">
+                <Label>Record throughput history in SQL Logger:</Label>
+                <Description>Off: only up/down, errors and drops are recorded. On: sent/received MB/s is recorded too. Cumulative totals are never recorded.</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="isUp">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Interface Up</TriggerLabel>
+                <ControlPageLabel>Up</ControlPageLabel>
+            </State>
+            <State id="sentMBps">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Sent (MB/s)</TriggerLabel>
+                <ControlPageLabel>Sent</ControlPageLabel>
+            </State>
+            <State id="recvMBps">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Received (MB/s)</TriggerLabel>
+                <ControlPageLabel>Received</ControlPageLabel>
+            </State>
+            <State id="totalSentGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Total Sent (GB)</TriggerLabel>
+                <ControlPageLabel>Total Sent</ControlPageLabel>
+            </State>
+            <State id="totalRecvGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Total Received (GB)</TriggerLabel>
+                <ControlPageLabel>Total Recv</ControlPageLabel>
+            </State>
+            <State id="packetsSent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Packets Sent</TriggerLabel>
+                <ControlPageLabel>Pkts Sent</ControlPageLabel>
+            </State>
+            <State id="packetsRecv">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Packets Received</TriggerLabel>
+                <ControlPageLabel>Pkts Recv</ControlPageLabel>
+            </State>
+            <State id="errorsIn">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Errors In</TriggerLabel>
+                <ControlPageLabel>Err In</ControlPageLabel>
+            </State>
+            <State id="errorsOut">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Errors Out</TriggerLabel>
+                <ControlPageLabel>Err Out</ControlPageLabel>
+            </State>
+            <State id="dropsIn">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Drops In</TriggerLabel>
+                <ControlPageLabel>Drop In</ControlPageLabel>
+            </State>
+            <State id="dropsOut">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Drops Out</TriggerLabel>
+                <ControlPageLabel>Drop Out</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- UPS Monitor Device -->
+    <Device type="custom" id="upsMonitor">
+        <Name>UPS Monitor</Name>
+        <ConfigUI>
+            <Field id="upsType" type="menu" defaultValue="macos">
+                <Label>UPS Type:</Label>
+                <List>
+                    <Option value="macos">macOS Built-in</Option>
+                    <Option value="nut">NUT (Network UPS Tools)</Option>
+                    <Option value="apcupsd">apcupsd</Option>
+                </List>
+            </Field>
+            <Field id="upsHost" type="textfield" defaultValue="localhost" visibleBindingId="upsType" visibleBindingValue="nut,apcupsd">
+                <Label>Server Host:</Label>
+            </Field>
+            <Field id="upsPort" type="textfield" defaultValue="3493" visibleBindingId="upsType" visibleBindingValue="nut">
+                <Label>NUT Server Port:</Label>
+            </Field>
+            <Field id="apcupsdPort" type="textfield" defaultValue="3551" visibleBindingId="upsType" visibleBindingValue="apcupsd">
+                <Label>apcupsd Port:</Label>
+            </Field>
+            <Field id="upsName" type="textfield" defaultValue="" visibleBindingId="upsType" visibleBindingValue="nut">
+                <Label>UPS Name:</Label>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="30">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                </List>
+            </Field>
+            <Field id="lowBatteryThreshold" type="textfield" defaultValue="20">
+                <Label>Low Battery Alert (%):</Label>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="status">
+                <ValueType>String</ValueType>
+                <TriggerLabel>UPS Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+            <State id="batteryCharge">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Battery Charge (%)</TriggerLabel>
+                <ControlPageLabel>Battery</ControlPageLabel>
+            </State>
+            <State id="timeRemaining">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Time Remaining</TriggerLabel>
+                <ControlPageLabel>Time Left</ControlPageLabel>
+            </State>
+            <State id="onBattery">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>On Battery</TriggerLabel>
+                <ControlPageLabel>On Battery</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Caffeinate Device -->
+    <Device type="relay" id="caffeinate">
+        <Name>Caffeinate</Name>
+        <ConfigUI>
+            <Field id="preventDisplaySleep" type="checkbox" defaultValue="true">
+                <Label>Prevent display sleep:</Label>
+            </Field>
+            <Field id="preventSystemSleep" type="checkbox" defaultValue="true">
+                <Label>Prevent system sleep:</Label>
+            </Field>
+            <Field id="preventDiskSleep" type="checkbox" defaultValue="false">
+                <Label>Prevent disk sleep:</Label>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Battery Monitor Device -->
+    <Device type="custom" id="batteryMonitor">
+        <Name>Battery Monitor</Name>
+        <ConfigUI>
+            <Field id="updateInterval" type="menu" defaultValue="60">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                    <Option value="600">10 minutes</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="chargePercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Charge Percent</TriggerLabel>
+                <ControlPageLabel>Charge</ControlPageLabel>
+            </State>
+            <State id="isCharging">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Charging</TriggerLabel>
+                <ControlPageLabel>Charging</ControlPageLabel>
+            </State>
+            <State id="timeRemaining">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Time Remaining</TriggerLabel>
+                <ControlPageLabel>Time Left</ControlPageLabel>
+            </State>
+            <State id="cycleCount">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Cycle Count</TriggerLabel>
+                <ControlPageLabel>Cycles</ControlPageLabel>
+            </State>
+            <State id="health">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Battery Health</TriggerLabel>
+                <ControlPageLabel>Health</ControlPageLabel>
+            </State>
+            <State id="maxCapacity">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Max Capacity (%)</TriggerLabel>
+                <ControlPageLabel>Max Capacity</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- WiFi Network Monitor Device -->
+    <Device type="custom" id="wifiMonitor">
+        <Name>WiFi Network Monitor</Name>
+        <ConfigUI>
+            <Field id="interface" type="textfield" defaultValue="en0">
+                <Label>WiFi Interface:</Label>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="30">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="ssid">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Network SSID</TriggerLabel>
+                <ControlPageLabel>SSID</ControlPageLabel>
+            </State>
+            <State id="isConnected">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Connected</TriggerLabel>
+                <ControlPageLabel>Connected</ControlPageLabel>
+            </State>
+            <State id="signalStrength">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Signal Strength (dBm)</TriggerLabel>
+                <ControlPageLabel>Signal</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Power Adapter Monitor Device -->
+    <Device type="custom" id="powerAdapterMonitor">
+        <Name>Power Adapter Monitor</Name>
+        <ConfigUI>
+            <Field id="updateInterval" type="menu" defaultValue="30">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="onACPower">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>On AC Power</TriggerLabel>
+                <ControlPageLabel>AC Power</ControlPageLabel>
+            </State>
+            <State id="wattage">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Wattage</TriggerLabel>
+                <ControlPageLabel>Watts</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Internet Connectivity Monitor Device -->
+    <Device type="relay" id="internetMonitor" subType="kSensorDeviceSubType.Other,ui=Sensor">
+        <Name>Internet Connectivity Monitor</Name>
+        <ConfigUI>
+            <Field id="SupportsOnState" type="checkbox" defaultValue="true" hidden="true">
+                <Label>Supports On State</Label>
+            </Field>
+            <Field id="SupportsSensorValue" type="checkbox" defaultValue="false" hidden="true">
+                <Label>Supports Sensor Value</Label>
+            </Field>
+            <Field id="AllowOnStateChange" type="checkbox" defaultValue="false" hidden="true">
+                <Label>Allow On State Change</Label>
+            </Field>
+            <Field id="pingTargets" type="textfield" defaultValue="1.1.1.1, 8.8.8.8, 9.9.9.9">
+                <Label>Ping Targets (comma-separated):</Label>
+                <Description>Hosts to ping. Behaviour depends on the Target Logic setting below.</Description>
+            </Field>
+            <Field id="targetLogic" type="menu" defaultValue="any">
+                <Label>Target Logic:</Label>
+                <List>
+                    <Option value="any">ANY — online if any target responds (default)</Option>
+                    <Option value="all">ALL — online only if every target responds</Option>
+                </List>
+                <Description>ANY is the right choice for "do I have internet" — a single dead resolver shouldn't flag you offline. ALL is stricter — useful for monitoring multiple WAN paths or wanting full DNS reachability.</Description>
+            </Field>
+            <Field id="pingCount" type="textfield" defaultValue="3">
+                <Label>Pings per Check:</Label>
+            </Field>
+            <Field id="pingTimeoutSeconds" type="textfield" defaultValue="3">
+                <Label>Ping Timeout (seconds):</Label>
+            </Field>
+            <Field id="failureThreshold" type="textfield" defaultValue="2">
+                <Label>Consecutive Failures Before Offline:</Label>
+                <Description>Debounces flaky pings. 1 = react immediately.</Description>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="30">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                </List>
+            </Field>
+            <Field id="wanLookupMethod" type="menu" defaultValue="ipify">
+                <Label>WAN IP Lookup Method:</Label>
+                <List>
+                    <Option value="ipify">ipify.org (HTTPS)</Option>
+                    <Option value="icanhazip">icanhazip.com (HTTPS)</Option>
+                    <Option value="opendns">OpenDNS (dig)</Option>
+                    <Option value="disabled">Disabled</Option>
+                </List>
+            </Field>
+            <Field id="checkIPv6" type="checkbox" defaultValue="true">
+                <Label>Look up IPv6 WAN address</Label>
+                <Description>Disable if you do not have IPv6 service to avoid spurious lookup errors.</Description>
+            </Field>
+            <Field id="ipv6CompareMode" type="menu" defaultValue="prefix">
+                <Label>IPv6 Change Detection:</Label>
+                <List>
+                    <Option value="prefix">Prefix only (/64) — recommended</Option>
+                    <Option value="full">Full address</Option>
+                </List>
+                <Description>macOS rotates the host portion of your IPv6 address every few hours for privacy. "Prefix only" compares just the /64 your ISP gave you, so the wanIPChanged trigger only fires when your real public IPv6 changes. "Full address" will fire every privacy rotation (probably not what you want).</Description>
+            </Field>
+            <Field id="wanRefreshEvery" type="textfield" defaultValue="10">
+                <Label>WAN IP Refresh Every N Updates:</Label>
+                <Description>Don't hammer the WAN lookup service. 10 means once every 10 ping cycles.</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="isOnline">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Online</TriggerLabel>
+                <ControlPageLabel>Online</ControlPageLabel>
+            </State>
+            <State id="latencyMs">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Latency (ms)</TriggerLabel>
+                <ControlPageLabel>Latency</ControlPageLabel>
+            </State>
+            <State id="packetLossPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Packet Loss (%)</TriggerLabel>
+                <ControlPageLabel>Packet Loss</ControlPageLabel>
+            </State>
+            <State id="respondingTarget">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Responding Target</TriggerLabel>
+                <ControlPageLabel>Target</ControlPageLabel>
+            </State>
+            <State id="consecutiveFailures">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Consecutive Failures</TriggerLabel>
+                <ControlPageLabel>Failures</ControlPageLabel>
+            </State>
+            <State id="wanIPv4">
+                <ValueType>String</ValueType>
+                <TriggerLabel>WAN IPv4</TriggerLabel>
+                <ControlPageLabel>WAN IPv4</ControlPageLabel>
+            </State>
+            <State id="wanIPv6">
+                <ValueType>String</ValueType>
+                <TriggerLabel>WAN IPv6</TriggerLabel>
+                <ControlPageLabel>WAN IPv6</ControlPageLabel>
+            </State>
+            <State id="lanIPv4">
+                <ValueType>String</ValueType>
+                <TriggerLabel>LAN IPv4</TriggerLabel>
+                <ControlPageLabel>LAN IPv4</ControlPageLabel>
+            </State>
+            <State id="lanIPv6">
+                <ValueType>String</ValueType>
+                <TriggerLabel>LAN IPv6</TriggerLabel>
+                <ControlPageLabel>LAN IPv6</ControlPageLabel>
+            </State>
+            <State id="primaryInterface">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Primary Interface</TriggerLabel>
+                <ControlPageLabel>Interface</ControlPageLabel>
+            </State>
+            <State id="gatewayIPv4">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Gateway IPv4</TriggerLabel>
+                <ControlPageLabel>Gateway</ControlPageLabel>
+            </State>
+            <State id="lastChangeTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last State Change</TriggerLabel>
+                <ControlPageLabel>Last Change</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Port/Service Reachability Monitor Device -->
+    <Device type="relay" id="portMonitor" subType="kSensorDeviceSubType.Other,ui=Sensor">
+        <Name>Port/Service Reachability</Name>
+        <ConfigUI>
+            <Field id="SupportsOnState" type="checkbox" defaultValue="true" hidden="true">
+                <Label>Supports On State</Label>
+            </Field>
+            <Field id="AllowOnStateChange" type="checkbox" defaultValue="false" hidden="true">
+                <Label>Allow On State Change</Label>
+            </Field>
+            <Field id="targetHost" type="textfield" defaultValue="">
+                <Label>Host (IP or hostname):</Label>
+            </Field>
+            <Field id="targetPort" type="textfield" defaultValue="">
+                <Label>Port:</Label>
+            </Field>
+            <Field id="connectTimeoutSeconds" type="textfield" defaultValue="3">
+                <Label>Connect Timeout (seconds):</Label>
+            </Field>
+            <Field id="failureThreshold" type="textfield" defaultValue="2">
+                <Label>Consecutive Failures Before Down:</Label>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="30">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="isReachable">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Reachable</TriggerLabel>
+                <ControlPageLabel>Reachable</ControlPageLabel>
+            </State>
+            <State id="responseTimeMs">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Response Time (ms)</TriggerLabel>
+                <ControlPageLabel>Response</ControlPageLabel>
+            </State>
+            <State id="resolvedAddress">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Resolved Address</TriggerLabel>
+                <ControlPageLabel>Resolved</ControlPageLabel>
+            </State>
+            <State id="lastError">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Error</TriggerLabel>
+                <ControlPageLabel>Last Error</ControlPageLabel>
+            </State>
+            <State id="consecutiveFailures">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Consecutive Failures</TriggerLabel>
+                <ControlPageLabel>Failures</ControlPageLabel>
+            </State>
+            <State id="lastChangeTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last State Change</TriggerLabel>
+                <ControlPageLabel>Last Change</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Time Machine Backup Monitor Device -->
+    <Device type="custom" id="timeMachineMonitor">
+        <Name>Time Machine Backup Monitor</Name>
+        <ConfigUI>
+            <Field id="updateInterval" type="menu" defaultValue="600">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                    <Option value="600">10 minutes</Option>
+                    <Option value="1800">30 minutes</Option>
+                    <Option value="3600">1 hour</Option>
+                </List>
+            </Field>
+            <Field id="staleHours" type="textfield" defaultValue="48">
+                <Label>Backup Stale After (hours):</Label>
+                <Description>Sets the "isStale" flag if no backup completes within this period.</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="isEnabled">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Time Machine Enabled</TriggerLabel>
+                <ControlPageLabel>Enabled</ControlPageLabel>
+            </State>
+            <State id="isRunning">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Backup Running</TriggerLabel>
+                <ControlPageLabel>Running</ControlPageLabel>
+            </State>
+            <State id="lastBackupTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Backup Time</TriggerLabel>
+                <ControlPageLabel>Last Backup</ControlPageLabel>
+            </State>
+            <State id="hoursSinceLastBackup">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Hours Since Last Backup</TriggerLabel>
+                <ControlPageLabel>Hours Since</ControlPageLabel>
+            </State>
+            <State id="isStale">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Backup Is Stale</TriggerLabel>
+                <ControlPageLabel>Stale</ControlPageLabel>
+            </State>
+            <State id="destination">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Destination</TriggerLabel>
+                <ControlPageLabel>Destination</ControlPageLabel>
+            </State>
+            <State id="destinationAvailable">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Destination Available</TriggerLabel>
+                <ControlPageLabel>Dest Available</ControlPageLabel>
+            </State>
+            <State id="phase">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Backup Phase</TriggerLabel>
+                <ControlPageLabel>Phase</ControlPageLabel>
+            </State>
+            <State id="percentComplete">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Percent Complete</TriggerLabel>
+                <ControlPageLabel>% Complete</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Thermal Pressure Monitor Device -->
+    <Device type="custom" id="thermalMonitor">
+        <Name>Thermal Pressure Monitor</Name>
+        <ConfigUI>
+            <Field id="updateInterval" type="menu" defaultValue="60">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                    <Option value="900">15 minutes</Option>
+                </List>
+            </Field>
+            <Field id="warningPressureLevel" type="menu" defaultValue="Moderate">
+                <Label>Warning Pressure Level:</Label>
+                <List>
+                    <Option value="Moderate">Moderate (CPU throttled to 75-99%)</Option>
+                    <Option value="Heavy">Heavy (CPU throttled to 50-74%)</Option>
+                    <Option value="Trapping">Trapping (severe throttling)</Option>
+                </List>
+                <Description>Fires the thermalWarning trigger when pressure reaches at least this level. Reading is taken from pmset -g therm and reflects how much macOS is throttling the CPU due to heat.</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="thermalPressure">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Thermal Pressure</TriggerLabel>
+                <ControlPageLabel>Pressure</ControlPageLabel>
+            </State>
+            <State id="cpuSpeedLimitPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>CPU Speed Limit (%)</TriggerLabel>
+                <ControlPageLabel>CPU Speed Limit</ControlPageLabel>
+            </State>
+            <State id="isWarning">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>At/Above Warning Level</TriggerLabel>
+                <ControlPageLabel>Warning</ControlPageLabel>
+            </State>
+            <State id="lastChangeTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Pressure Change</TriggerLabel>
+                <ControlPageLabel>Last Change</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Host Ping Monitor Device -->
+    <Device type="relay" id="hostPingMonitor" subType="kSensorDeviceSubType.Other,ui=Sensor">
+        <Name>Host Ping Monitor</Name>
+        <ConfigUI>
+            <Field id="SupportsOnState" type="checkbox" defaultValue="true" hidden="true">
+                <Label>Supports On State</Label>
+            </Field>
+            <Field id="AllowOnStateChange" type="checkbox" defaultValue="false" hidden="true">
+                <Label>Allow On State Change</Label>
+            </Field>
+            <Field id="targetHost" type="textfield" defaultValue="">
+                <Label>Host (IP or hostname):</Label>
+            </Field>
+            <Field id="pingsPerCheck" type="textfield" defaultValue="1">
+                <Label>Pings per Check:</Label>
+                <Description>How many ICMP packets to send each time we check.</Description>
+            </Field>
+            <Field id="pingTimeoutSeconds" type="textfield" defaultValue="2">
+                <Label>Ping Timeout (seconds):</Label>
+            </Field>
+            <Field id="checkIntervalSeconds" type="textfield" defaultValue="10">
+                <Label>Gap Between Checks (seconds):</Label>
+                <Description>How long to wait between successive pings.</Description>
+            </Field>
+            <Field id="failuresToGoDown" type="textfield" defaultValue="3">
+                <Label>Consecutive Failures Before Down:</Label>
+                <Description>Will flip to "down" after this many failed checks in a row.</Description>
+            </Field>
+            <Field id="successesToGoUp" type="textfield" defaultValue="2">
+                <Label>Consecutive Successes Before Up:</Label>
+                <Description>Will flip back to "up" after this many successful checks in a row, so a single lucky reply doesn't bounce the state.</Description>
+            </Field>
+            <Field id="sqlLogSep" type="separator"/>
+            <Field id="sqlLogLatency" type="checkbox" defaultValue="false">
+                <Label>Record latency history in SQL Logger:</Label>
+                <Description>Off: only up/down changes, failed pings and packet loss are recorded. On: latency of every check is recorded too.</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="isUp">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Host Is Up</TriggerLabel>
+                <ControlPageLabel>Up</ControlPageLabel>
+            </State>
+            <State id="latencyMs">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Latency (ms)</TriggerLabel>
+                <ControlPageLabel>Latency</ControlPageLabel>
+            </State>
+            <State id="packetLossPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Packet Loss (%)</TriggerLabel>
+                <ControlPageLabel>Loss</ControlPageLabel>
+            </State>
+            <State id="consecutiveFailures">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Consecutive Failures</TriggerLabel>
+                <ControlPageLabel>Failures</ControlPageLabel>
+            </State>
+            <State id="consecutiveSuccesses">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Consecutive Successes</TriggerLabel>
+                <ControlPageLabel>Successes</ControlPageLabel>
+            </State>
+            <State id="totalChecks">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Total Checks</TriggerLabel>
+                <ControlPageLabel>Total</ControlPageLabel>
+            </State>
+            <State id="totalFailures">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Total Failures</TriggerLabel>
+                <ControlPageLabel>Total Failures</ControlPageLabel>
+            </State>
+            <State id="uptimePercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Uptime (%)</TriggerLabel>
+                <ControlPageLabel>Uptime</ControlPageLabel>
+            </State>
+            <State id="lastUpTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Up Time</TriggerLabel>
+                <ControlPageLabel>Last Up</ControlPageLabel>
+            </State>
+            <State id="lastDownTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Down Time</TriggerLabel>
+                <ControlPageLabel>Last Down</ControlPageLabel>
+            </State>
+            <State id="lastChangeTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last State Change</TriggerLabel>
+                <ControlPageLabel>Last Change</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Speed Test Device -->
+    <Device type="custom" id="speedTest">
+        <Name>Internet Speed Test</Name>
+        <ConfigUI>
+            <Field id="testMethod" type="menu" defaultValue="networkQuality">
+                <Label>Test Method:</Label>
+                <List>
+                    <Option value="networkQuality">networkQuality (macOS built-in)</Option>
+                    <Option value="speedtest">Ookla speedtest CLI</Option>
+                </List>
+                <Description>networkQuality is built into macOS 12+. Ookla requires `brew install speedtest --cask` and accepting their licence once.</Description>
+            </Field>
+            <Field id="speedtestPath" type="textfield" defaultValue="/opt/homebrew/bin/speedtest">
+                <Label>Ookla speedtest path:</Label>
+                <Description>Apple Silicon: /opt/homebrew/bin/speedtest. Intel: /usr/local/bin/speedtest.</Description>
+                <VisibleBindingId>testMethod</VisibleBindingId>
+                <VisibleBindingValue>speedtest</VisibleBindingValue>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="21600">
+                <Label>Run Interval:</Label>
+                <List>
+                    <Option value="3600">Every hour</Option>
+                    <Option value="10800">Every 3 hours</Option>
+                    <Option value="21600">Every 6 hours</Option>
+                    <Option value="43200">Every 12 hours</Option>
+                    <Option value="86400">Every 24 hours</Option>
+                    <Option value="0">On-demand only (manual action)</Option>
+                </List>
+                <Description>Speed tests saturate your link for ~15-30 seconds. Use sparingly. Action "Run Speed Test Now" works regardless of this setting.</Description>
+            </Field>
+            <Field id="testTimeoutSeconds" type="textfield" defaultValue="120">
+                <Label>Test Timeout (seconds):</Label>
+            </Field>
+            <Field id="lowDownloadThreshold" type="textfield" defaultValue="50">
+                <Label>Low Download Threshold (Mbps):</Label>
+                <Description>Fires the "speedTestLow" trigger if download drops below this.</Description>
+            </Field>
+            <Field id="lowUploadThreshold" type="textfield" defaultValue="10">
+                <Label>Low Upload Threshold (Mbps):</Label>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="downloadMbps">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Download (Mbps)</TriggerLabel>
+                <ControlPageLabel>Download</ControlPageLabel>
+            </State>
+            <State id="uploadMbps">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Upload (Mbps)</TriggerLabel>
+                <ControlPageLabel>Upload</ControlPageLabel>
+            </State>
+            <State id="idleLatencyMs">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Idle Latency (ms)</TriggerLabel>
+                <ControlPageLabel>Idle Latency</ControlPageLabel>
+            </State>
+            <State id="loadedLatencyMs">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Loaded Latency (ms)</TriggerLabel>
+                <ControlPageLabel>Loaded Latency</ControlPageLabel>
+            </State>
+            <State id="responsiveness">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Responsiveness (RPM)</TriggerLabel>
+                <ControlPageLabel>Responsiveness</ControlPageLabel>
+            </State>
+            <State id="jitterMs">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Jitter (ms)</TriggerLabel>
+                <ControlPageLabel>Jitter</ControlPageLabel>
+            </State>
+            <State id="packetLossPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Packet Loss (%)</TriggerLabel>
+                <ControlPageLabel>Packet Loss</ControlPageLabel>
+            </State>
+            <State id="server">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Server</TriggerLabel>
+                <ControlPageLabel>Server</ControlPageLabel>
+            </State>
+            <State id="testMethod">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Test Method</TriggerLabel>
+                <ControlPageLabel>Method</ControlPageLabel>
+            </State>
+            <State id="isRunning">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Test Running</TriggerLabel>
+                <ControlPageLabel>Running</ControlPageLabel>
+            </State>
+            <State id="lastTestTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Test Time</TriggerLabel>
+                <ControlPageLabel>Last Test</ControlPageLabel>
+            </State>
+            <State id="lastError">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Error</TriggerLabel>
+                <ControlPageLabel>Last Error</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- DNS Lookup Monitor Device -->
+    <Device type="custom" id="dnsLookupMonitor">
+        <Name>DNS Lookup Monitor</Name>
+        <ConfigUI>
+            <Field id="hostname" type="textfield" defaultValue="">
+                <Label>Hostname:</Label>
+                <Description>The hostname to resolve, e.g. example.com or myname.duckdns.org.</Description>
+            </Field>
+            <Field id="recordType" type="menu" defaultValue="both">
+                <Label>Record Type:</Label>
+                <List>
+                    <Option value="both">A and AAAA (IPv4 and IPv6)</Option>
+                    <Option value="a">A only (IPv4)</Option>
+                    <Option value="aaaa">AAAA only (IPv6)</Option>
+                </List>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="300">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                    <Option value="600">10 minutes</Option>
+                    <Option value="1800">30 minutes</Option>
+                    <Option value="3600">1 hour</Option>
+                </List>
+            </Field>
+            <Field id="resolveTimeoutSeconds" type="textfield" defaultValue="5">
+                <Label>Resolve Timeout (seconds):</Label>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="isResolvable">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Resolvable</TriggerLabel>
+                <ControlPageLabel>Resolvable</ControlPageLabel>
+            </State>
+            <State id="resolvedIPv4">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Resolved IPv4</TriggerLabel>
+                <ControlPageLabel>IPv4</ControlPageLabel>
+            </State>
+            <State id="resolvedIPv6">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Resolved IPv6</TriggerLabel>
+                <ControlPageLabel>IPv6</ControlPageLabel>
+            </State>
+            <State id="allIPv4">
+                <ValueType>String</ValueType>
+                <TriggerLabel>All IPv4 Addresses</TriggerLabel>
+                <ControlPageLabel>All IPv4</ControlPageLabel>
+            </State>
+            <State id="allIPv6">
+                <ValueType>String</ValueType>
+                <TriggerLabel>All IPv6 Addresses</TriggerLabel>
+                <ControlPageLabel>All IPv6</ControlPageLabel>
+            </State>
+            <State id="resolutionTimeMs">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Resolution Time (ms)</TriggerLabel>
+                <ControlPageLabel>Time</ControlPageLabel>
+            </State>
+            <State id="lastChangeTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last IP Change</TriggerLabel>
+                <ControlPageLabel>Last Change</ControlPageLabel>
+            </State>
+            <State id="lastError">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Error</TriggerLabel>
+                <ControlPageLabel>Last Error</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- Glances Remote Host Device -->
+    <Device type="custom" id="glancesRemoteHost">
+        <Name>Glances Remote Host</Name>
+        <ConfigUI>
+            <Field id="remoteHost" type="textfield" defaultValue="">
+                <Label>Remote Host (IP or hostname):</Label>
+                <Description>The host running Glances server (glances -w on the remote machine).</Description>
+            </Field>
+            <Field id="remotePort" type="textfield" defaultValue="61208">
+                <Label>Remote Port:</Label>
+            </Field>
+            <Field id="apiVersion" type="menu" defaultValue="4">
+                <Label>API Version:</Label>
+                <List>
+                    <Option value="4">v4 (Glances 4.x)</Option>
+                    <Option value="3">v3 (Glances 3.x)</Option>
+                </List>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="30">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                    <Option value="300">5 minutes</Option>
+                </List>
+            </Field>
+            <Field id="connectTimeoutSeconds" type="textfield" defaultValue="5">
+                <Label>Connect Timeout (seconds):</Label>
+            </Field>
+            <Field id="cpuHighThreshold" type="textfield" defaultValue="90">
+                <Label>CPU High Threshold (%):</Label>
+                <Description>Fires the cpuHigh trigger when CPU usage rises to/above this for the configured number of consecutive readings.</Description>
+            </Field>
+            <Field id="memHighThreshold" type="textfield" defaultValue="90">
+                <Label>Memory High Threshold (%):</Label>
+            </Field>
+            <Field id="highReadingsRequired" type="textfield" defaultValue="3">
+                <Label>Consecutive High Readings Required:</Label>
+                <Description>Avoids triggering on single momentary spikes. 3 readings at 30s intervals = ~90s of sustained high.</Description>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="isReachable">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Reachable</TriggerLabel>
+                <ControlPageLabel>Reachable</ControlPageLabel>
+            </State>
+            <State id="cpuPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>CPU %</TriggerLabel>
+                <ControlPageLabel>CPU</ControlPageLabel>
+            </State>
+            <State id="memoryPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Memory %</TriggerLabel>
+                <ControlPageLabel>Memory</ControlPageLabel>
+            </State>
+            <State id="memoryUsedGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Memory Used (GB)</TriggerLabel>
+                <ControlPageLabel>Mem Used</ControlPageLabel>
+            </State>
+            <State id="memoryTotalGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Memory Total (GB)</TriggerLabel>
+                <ControlPageLabel>Mem Total</ControlPageLabel>
+            </State>
+            <State id="swapPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Swap %</TriggerLabel>
+                <ControlPageLabel>Swap</ControlPageLabel>
+            </State>
+            <State id="diskPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Root Disk %</TriggerLabel>
+                <ControlPageLabel>Disk</ControlPageLabel>
+            </State>
+            <State id="diskUsedGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Root Disk Used (GB)</TriggerLabel>
+                <ControlPageLabel>Disk Used</ControlPageLabel>
+            </State>
+            <State id="diskTotalGB">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Root Disk Total (GB)</TriggerLabel>
+                <ControlPageLabel>Disk Total</ControlPageLabel>
+            </State>
+            <State id="loadAverage1">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Load Average (1 min)</TriggerLabel>
+                <ControlPageLabel>Load 1m</ControlPageLabel>
+            </State>
+            <State id="loadAverage5">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Load Average (5 min)</TriggerLabel>
+                <ControlPageLabel>Load 5m</ControlPageLabel>
+            </State>
+            <State id="loadAverage15">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Load Average (15 min)</TriggerLabel>
+                <ControlPageLabel>Load 15m</ControlPageLabel>
+            </State>
+            <State id="uptimeHours">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Uptime (Hours)</TriggerLabel>
+                <ControlPageLabel>Uptime</ControlPageLabel>
+            </State>
+            <State id="hostname">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Hostname</TriggerLabel>
+                <ControlPageLabel>Hostname</ControlPageLabel>
+            </State>
+            <State id="osName">
+                <ValueType>String</ValueType>
+                <TriggerLabel>OS</TriggerLabel>
+                <ControlPageLabel>OS</ControlPageLabel>
+            </State>
+            <State id="consecutiveFailures">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Consecutive Failures</TriggerLabel>
+                <ControlPageLabel>Failures</ControlPageLabel>
+            </State>
+            <State id="lastError">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Error</TriggerLabel>
+                <ControlPageLabel>Last Error</ControlPageLabel>
+            </State>
+            <State id="lastChangeTime">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last State Change</TriggerLabel>
+                <ControlPageLabel>Last Change</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+
+    <!-- VPN Status Monitor Device -->
+    <Device type="custom" id="vpnMonitor">
+        <Name>VPN Status Monitor</Name>
+        <ConfigUI>
+            <Field id="vpnName" type="textfield" defaultValue="">
+                <Label>VPN Connection Name:</Label>
+            </Field>
+            <Field id="updateInterval" type="menu" defaultValue="30">
+                <Label>Update Interval:</Label>
+                <List>
+                    <Option value="10">10 seconds</Option>
+                    <Option value="30">30 seconds</Option>
+                    <Option value="60">1 minute</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+        <States>
+            <State id="isConnected">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Is Connected</TriggerLabel>
+                <ControlPageLabel>Connected</ControlPageLabel>
+            </State>
+            <State id="displayStatus">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+        </States>
+        <UiDisplayStateId>displayStatus</UiDisplayStateId>
+    </Device>
+</Devices>

@@ -1,0 +1,510 @@
+<?xml version="1.0"?>
+<Events>
+    <!-- Volume Mount/Unmount Events -->
+    <Event id="volumeMounted">
+        <Name>Volume Mounted</Name>
+        <TriggerLabel>Volume Mounted</TriggerLabel>
+        <TriggerLabelPrefix>Volume:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="volumeDevice" type="menu">
+                <Label>Volume to Monitor:</Label>
+                <List class="self" filter="self.volumeMonitor" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="volumeUnmounted">
+        <Name>Volume Unmounted</Name>
+        <TriggerLabel>Volume Unmounted</TriggerLabel>
+        <TriggerLabelPrefix>Volume:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="volumeDevice" type="menu">
+                <Label>Volume to Monitor:</Label>
+                <List class="self" filter="self.volumeMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="delayMinutes" type="textfield" defaultValue="0">
+                <Label>Initial Delay (minutes):</Label>
+                <Description>Only trigger if unmounted for this many minutes (0 = immediate)</Description>
+            </Field>
+            <Field id="repeatMinutes" type="textfield" defaultValue="0">
+                <Label>Repeat Interval (minutes):</Label>
+                <Description>Repeat trigger every X minutes while still unmounted (0 = no repeat)</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <!-- Application State Change Events -->
+    <Event id="applicationStarted">
+        <Name>Application Started</Name>
+        <TriggerLabel>Application Started</TriggerLabel>
+        <TriggerLabelPrefix>App:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="appDevice" type="menu">
+                <Label>Application to Monitor:</Label>
+                <List class="self" filter="self.applicationMonitor" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="applicationStopped">
+        <Name>Application Stopped</Name>
+        <TriggerLabel>Application Stopped</TriggerLabel>
+        <TriggerLabelPrefix>App:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="appDevice" type="menu">
+                <Label>Application to Monitor:</Label>
+                <List class="self" filter="self.applicationMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="delayMinutes" type="textfield" defaultValue="0">
+                <Label>Initial Delay (minutes):</Label>
+                <Description>Only trigger if stopped for this many minutes (0 = immediate)</Description>
+            </Field>
+            <Field id="repeatMinutes" type="textfield" defaultValue="0">
+                <Label>Repeat Interval (minutes):</Label>
+                <Description>Repeat trigger every X minutes while still stopped (0 = no repeat)</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <!-- Process State Change Events -->
+    <Event id="processStarted">
+        <Name>Process Started</Name>
+        <TriggerLabel>Process Started</TriggerLabel>
+        <TriggerLabelPrefix>Process:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="processDevice" type="menu">
+                <Label>Process to Monitor:</Label>
+                <List class="self" filter="self.processMonitor" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="processStopped">
+        <Name>Process Stopped</Name>
+        <TriggerLabel>Process Stopped</TriggerLabel>
+        <TriggerLabelPrefix>Process:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="processDevice" type="menu">
+                <Label>Process to Monitor:</Label>
+                <List class="self" filter="self.processMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="delayMinutes" type="textfield" defaultValue="0">
+                <Label>Initial Delay (minutes):</Label>
+                <Description>Only trigger if stopped for this many minutes (0 = immediate)</Description>
+            </Field>
+            <Field id="repeatMinutes" type="textfield" defaultValue="0">
+                <Label>Repeat Interval (minutes):</Label>
+                <Description>Repeat trigger every X minutes while still stopped (0 = no repeat)</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <!-- Network Interface Events -->
+    <Event id="interfaceUp">
+        <Name>Network Interface Up</Name>
+        <TriggerLabel>Interface Up</TriggerLabel>
+        <TriggerLabelPrefix>Interface:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="interfaceDevice" type="menu">
+                <Label>Interface to Monitor:</Label>
+                <List class="self" filter="self.networkInterface" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <Event id="interfaceDown">
+        <Name>Network Interface Down</Name>
+        <TriggerLabel>Interface Down</TriggerLabel>
+        <TriggerLabelPrefix>Interface:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="interfaceDevice" type="menu">
+                <Label>Interface to Monitor:</Label>
+                <List class="self" filter="self.networkInterface" method="getDeviceList"/>
+            </Field>
+            <Field id="delayMinutes" type="textfield" defaultValue="0">
+                <Label>Initial Delay (minutes):</Label>
+                <Description>Only trigger if down for this many minutes (0 = immediate)</Description>
+            </Field>
+            <Field id="repeatMinutes" type="textfield" defaultValue="0">
+                <Label>Repeat Interval (minutes):</Label>
+                <Description>Repeat trigger every X minutes while still down (0 = no repeat)</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+    
+    <!-- External Caffeinate Detection Event -->
+    <Event id="externalCaffeinateDetected">
+        <Name>External Caffeinate Detected</Name>
+        <TriggerLabel>External Caffeinate Detected</TriggerLabel>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>This trigger fires when a caffeinate process not managed by this plugin is detected.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- WiFi Network Changed Event -->
+    <Event id="wifiNetworkChanged">
+        <Name>WiFi Network Changed</Name>
+        <TriggerLabel>WiFi Network Changed</TriggerLabel>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>This trigger fires when the WiFi network connection changes.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- Power Adapter Connected Event -->
+    <Event id="powerAdapterConnected">
+        <Name>Power Adapter Connected</Name>
+        <TriggerLabel>Power Adapter Connected</TriggerLabel>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>This trigger fires when AC power adapter is connected.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- Power Adapter Disconnected Event -->
+    <Event id="powerAdapterDisconnected">
+        <Name>Power Adapter Disconnected</Name>
+        <TriggerLabel>Power Adapter Disconnected</TriggerLabel>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>This trigger fires when AC power adapter is disconnected.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- VPN Connected Event -->
+    <Event id="vpnConnected">
+        <Name>VPN Connected</Name>
+        <TriggerLabel>VPN Connected</TriggerLabel>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>This trigger fires when VPN connection is established.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- VPN Disconnected Event -->
+    <Event id="vpnDisconnected">
+        <Name>VPN Disconnected</Name>
+        <TriggerLabel>VPN Disconnected</TriggerLabel>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>This trigger fires when VPN connection is lost.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- Internet Connectivity Events -->
+    <Event id="internetOnline">
+        <Name>Internet Online</Name>
+        <TriggerLabel>Internet Online</TriggerLabel>
+        <TriggerLabelPrefix>Internet:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="internetDevice" type="menu">
+                <Label>Internet Monitor:</Label>
+                <List class="self" filter="self.internetMonitor" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="internetOffline">
+        <Name>Internet Offline</Name>
+        <TriggerLabel>Internet Offline</TriggerLabel>
+        <TriggerLabelPrefix>Internet:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="internetDevice" type="menu">
+                <Label>Internet Monitor:</Label>
+                <List class="self" filter="self.internetMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="delayMinutes" type="textfield" defaultValue="0">
+                <Label>Initial Delay (minutes):</Label>
+                <Description>Only trigger if offline for this many minutes (0 = immediate)</Description>
+            </Field>
+            <Field id="repeatMinutes" type="textfield" defaultValue="0">
+                <Label>Repeat Interval (minutes):</Label>
+                <Description>Repeat trigger every X minutes while still offline (0 = no repeat)</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="wanIPChanged">
+        <Name>WAN IP Changed</Name>
+        <TriggerLabel>WAN IP Changed</TriggerLabel>
+        <TriggerLabelPrefix>Internet:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="internetDevice" type="menu">
+                <Label>Internet Monitor:</Label>
+                <List class="self" filter="self.internetMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="ipFamily" type="menu" defaultValue="any">
+                <Label>IP Family:</Label>
+                <List>
+                    <Option value="any">IPv4 or IPv6</Option>
+                    <Option value="ipv4">IPv4 only</Option>
+                    <Option value="ipv6">IPv6 only</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- Port/Service Reachability Events -->
+    <Event id="portReachable">
+        <Name>Port Reachable</Name>
+        <TriggerLabel>Port Reachable</TriggerLabel>
+        <TriggerLabelPrefix>Port:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="portDevice" type="menu">
+                <Label>Port Monitor:</Label>
+                <List class="self" filter="self.portMonitor" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="portUnreachable">
+        <Name>Port Unreachable</Name>
+        <TriggerLabel>Port Unreachable</TriggerLabel>
+        <TriggerLabelPrefix>Port:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="portDevice" type="menu">
+                <Label>Port Monitor:</Label>
+                <List class="self" filter="self.portMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="delayMinutes" type="textfield" defaultValue="0">
+                <Label>Initial Delay (minutes):</Label>
+                <Description>Only trigger if unreachable for this many minutes (0 = immediate)</Description>
+            </Field>
+            <Field id="repeatMinutes" type="textfield" defaultValue="0">
+                <Label>Repeat Interval (minutes):</Label>
+                <Description>Repeat trigger every X minutes while still unreachable (0 = no repeat)</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- Time Machine Events -->
+    <Event id="timeMachineStarted">
+        <Name>Time Machine Backup Started</Name>
+        <TriggerLabel>TM Backup Started</TriggerLabel>
+        <ConfigUI>
+            <Field id="tmDevice" type="menu">
+                <Label>Time Machine Monitor:</Label>
+                <List class="self" filter="self.timeMachineMonitor" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="timeMachineFinished">
+        <Name>Time Machine Backup Finished</Name>
+        <TriggerLabel>TM Backup Finished</TriggerLabel>
+        <ConfigUI>
+            <Field id="tmDevice" type="menu">
+                <Label>Time Machine Monitor:</Label>
+                <List class="self" filter="self.timeMachineMonitor" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="timeMachineStale">
+        <Name>Time Machine Backup Stale</Name>
+        <TriggerLabel>TM Backup Stale</TriggerLabel>
+        <ConfigUI>
+            <Field id="tmDevice" type="menu">
+                <Label>Time Machine Monitor:</Label>
+                <List class="self" filter="self.timeMachineMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires once when last backup exceeds the staleness threshold configured on the device.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- Host Ping Monitor Events -->
+    <Event id="hostUp">
+        <Name>Host Up</Name>
+        <TriggerLabel>Host Up</TriggerLabel>
+        <TriggerLabelPrefix>Host:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="hostDevice" type="menu">
+                <Label>Host Monitor:</Label>
+                <List class="self" filter="self.hostPingMonitor" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="hostDown">
+        <Name>Host Down</Name>
+        <TriggerLabel>Host Down</TriggerLabel>
+        <TriggerLabelPrefix>Host:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="hostDevice" type="menu">
+                <Label>Host Monitor:</Label>
+                <List class="self" filter="self.hostPingMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="delayMinutes" type="textfield" defaultValue="0">
+                <Label>Initial Delay (minutes):</Label>
+                <Description>Only trigger if down for this many minutes (0 = immediate)</Description>
+            </Field>
+            <Field id="repeatMinutes" type="textfield" defaultValue="0">
+                <Label>Repeat Interval (minutes):</Label>
+                <Description>Repeat trigger every X minutes while still down (0 = no repeat)</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- Speed Test Events -->
+    <Event id="speedTestComplete">
+        <Name>Speed Test Complete</Name>
+        <TriggerLabel>Speed Test Complete</TriggerLabel>
+        <ConfigUI>
+            <Field id="speedTestDevice" type="menu">
+                <Label>Speed Test Device:</Label>
+                <List class="self" filter="self.speedTest" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires after each successful speed test completes.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="speedTestFailed">
+        <Name>Speed Test Failed</Name>
+        <TriggerLabel>Speed Test Failed</TriggerLabel>
+        <ConfigUI>
+            <Field id="speedTestDevice" type="menu">
+                <Label>Speed Test Device:</Label>
+                <List class="self" filter="self.speedTest" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="speedTestLow">
+        <Name>Speed Test Below Threshold</Name>
+        <TriggerLabel>Speed Below Threshold</TriggerLabel>
+        <ConfigUI>
+            <Field id="speedTestDevice" type="menu">
+                <Label>Speed Test Device:</Label>
+                <List class="self" filter="self.speedTest" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when download or upload speed drops below the device's configured thresholds.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+    <!-- Glances Remote Host Events -->
+    <Event id="glancesHostReachable">
+        <Name>Glances Host Reachable</Name>
+        <TriggerLabel>Glances Host Reachable</TriggerLabel>
+        <TriggerLabelPrefix>Glances:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="glancesDevice" type="menu">
+                <Label>Glances Host:</Label>
+                <List class="self" filter="self.glancesRemoteHost" method="getDeviceList"/>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="glancesHostUnreachable">
+        <Name>Glances Host Unreachable</Name>
+        <TriggerLabel>Glances Host Unreachable</TriggerLabel>
+        <TriggerLabelPrefix>Glances:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="glancesDevice" type="menu">
+                <Label>Glances Host:</Label>
+                <List class="self" filter="self.glancesRemoteHost" method="getDeviceList"/>
+            </Field>
+            <Field id="delayMinutes" type="textfield" defaultValue="0">
+                <Label>Initial Delay (minutes):</Label>
+                <Description>Only trigger if unreachable for this many minutes (0 = immediate)</Description>
+            </Field>
+            <Field id="repeatMinutes" type="textfield" defaultValue="0">
+                <Label>Repeat Interval (minutes):</Label>
+                <Description>Repeat trigger every X minutes while still unreachable (0 = no repeat)</Description>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="glancesCpuHigh">
+        <Name>Glances Host CPU High</Name>
+        <TriggerLabel>Glances Host CPU High</TriggerLabel>
+        <TriggerLabelPrefix>Glances:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="glancesDevice" type="menu">
+                <Label>Glances Host:</Label>
+                <List class="self" filter="self.glancesRemoteHost" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when CPU rises to/above the device's configured threshold for the configured number of consecutive readings.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="glancesMemHigh">
+        <Name>Glances Host Memory High</Name>
+        <TriggerLabel>Glances Host Memory High</TriggerLabel>
+        <TriggerLabelPrefix>Glances:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="glancesDevice" type="menu">
+                <Label>Glances Host:</Label>
+                <List class="self" filter="self.glancesRemoteHost" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when memory rises to/above the device's configured threshold for the configured number of consecutive readings.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <!-- DNS Lookup Monitor Events -->
+    <Event id="dnsResolved">
+        <Name>DNS Resolved</Name>
+        <TriggerLabel>DNS Resolved</TriggerLabel>
+        <TriggerLabelPrefix>DNS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="dnsDevice" type="menu">
+                <Label>DNS Monitor:</Label>
+                <List class="self" filter="self.dnsLookupMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when DNS resolution transitions from failing to working.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="dnsFailed">
+        <Name>DNS Failed</Name>
+        <TriggerLabel>DNS Failed</TriggerLabel>
+        <TriggerLabelPrefix>DNS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="dnsDevice" type="menu">
+                <Label>DNS Monitor:</Label>
+                <List class="self" filter="self.dnsLookupMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when DNS resolution transitions from working to failing.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="dnsIPChanged">
+        <Name>DNS IP Changed</Name>
+        <TriggerLabel>DNS IP Changed</TriggerLabel>
+        <TriggerLabelPrefix>DNS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="dnsDevice" type="menu">
+                <Label>DNS Monitor:</Label>
+                <List class="self" filter="self.dnsLookupMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="ipFamily" type="menu" defaultValue="any">
+                <Label>IP Family:</Label>
+                <List>
+                    <Option value="any">IPv4 or IPv6</Option>
+                    <Option value="ipv4">IPv4 only</Option>
+                    <Option value="ipv6">IPv6 only</Option>
+                </List>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+</Events>
