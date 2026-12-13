@@ -507,4 +507,148 @@
         </ConfigUI>
     </Event>
 
+    <!-- UPS Monitor Events -->
+    <Event id="upsOnBattery">
+        <Name>UPS On Battery</Name>
+        <TriggerLabel>UPS On Battery</TriggerLabel>
+        <TriggerLabelPrefix>UPS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="upsDevice" type="menu">
+                <Label>UPS Monitor:</Label>
+                <List class="self" filter="self.upsMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="delayMinutes" type="textfield" defaultValue="0">
+                <Label>Initial Delay (minutes):</Label>
+                <Description>Only trigger if still on battery after this many minutes (0 = immediate)</Description>
+            </Field>
+            <Field id="repeatMinutes" type="textfield" defaultValue="0">
+                <Label>Repeat Interval (minutes):</Label>
+                <Description>Repeat trigger every X minutes while still on battery (0 = no repeat)</Description>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when the UPS switches to battery power.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="upsOnMains">
+        <Name>UPS Back On Mains</Name>
+        <TriggerLabel>UPS Back On Mains</TriggerLabel>
+        <TriggerLabelPrefix>UPS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="upsDevice" type="menu">
+                <Label>UPS Monitor:</Label>
+                <List class="self" filter="self.upsMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when the UPS returns to mains power after being on battery.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="upsLowBattery">
+        <Name>UPS Low Battery</Name>
+        <TriggerLabel>UPS Low Battery</TriggerLabel>
+        <TriggerLabelPrefix>UPS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="upsDevice" type="menu">
+                <Label>UPS Monitor:</Label>
+                <List class="self" filter="self.upsMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when the UPS reports low battery, or charge drops below the device's Low Battery Alert level.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="upsReplaceBattery">
+        <Name>UPS Battery Needs Replacing</Name>
+        <TriggerLabel>UPS Battery Needs Replacing</TriggerLabel>
+        <TriggerLabelPrefix>UPS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="upsDevice" type="menu">
+                <Label>UPS Monitor:</Label>
+                <List class="self" filter="self.upsMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when the UPS sets its replace-battery flag, or the battery passes the replacement age set on the device.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="upsOverload">
+        <Name>UPS Overload</Name>
+        <TriggerLabel>UPS Overload</TriggerLabel>
+        <TriggerLabelPrefix>UPS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="upsDevice" type="menu">
+                <Label>UPS Monitor:</Label>
+                <List class="self" filter="self.upsMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when the UPS reports an overload.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="upsOutputOff">
+        <Name>UPS Output Off</Name>
+        <TriggerLabel>UPS Output Off</TriggerLabel>
+        <TriggerLabelPrefix>UPS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="upsDevice" type="menu">
+                <Label>UPS Monitor:</Label>
+                <List class="self" filter="self.upsMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when the UPS output switches off.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="upsSelfTestFailed">
+        <Name>UPS Self-Test Failed</Name>
+        <TriggerLabel>UPS Self-Test Failed</TriggerLabel>
+        <TriggerLabelPrefix>UPS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="upsDevice" type="menu">
+                <Label>UPS Monitor:</Label>
+                <List class="self" filter="self.upsMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when the UPS self-test result changes to a failure.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="upsDataUnavailable">
+        <Name>UPS Data Unavailable</Name>
+        <TriggerLabel>UPS Data Unavailable</TriggerLabel>
+        <TriggerLabelPrefix>UPS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="upsDevice" type="menu">
+                <Label>UPS Monitor:</Label>
+                <List class="self" filter="self.upsMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when NUT/apcupsd stops supplying data (for example DATA-STALE or the server can't be reached).</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
+    <Event id="upsDataRestored">
+        <Name>UPS Data Restored</Name>
+        <TriggerLabel>UPS Data Restored</TriggerLabel>
+        <TriggerLabelPrefix>UPS:</TriggerLabelPrefix>
+        <ConfigUI>
+            <Field id="upsDevice" type="menu">
+                <Label>UPS Monitor:</Label>
+                <List class="self" filter="self.upsMonitor" method="getDeviceList"/>
+            </Field>
+            <Field id="description" type="label">
+                <Label>Fires when UPS data becomes available again after being unavailable.</Label>
+            </Field>
+        </ConfigUI>
+    </Event>
+
 </Events>

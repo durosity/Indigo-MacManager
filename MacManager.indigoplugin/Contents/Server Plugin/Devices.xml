@@ -403,6 +403,25 @@
             <Field id="lowBatteryThreshold" type="textfield" defaultValue="20">
                 <Label>Low Battery Alert (%):</Label>
             </Field>
+            <Field id="batteryReplaceYears" type="textfield" defaultValue="4">
+                <Label>Replace Battery After (years):</Label>
+                <Description>Warn when the battery date reported by the UPS is older than this (0 = off). Lead-acid UPS batteries typically last 3-5 years.</Description>
+            </Field>
+            <Field id="cmdSep" type="separator" visibleBindingId="upsType" visibleBindingValue="nut"/>
+            <Field id="cmdLabel" type="label" fontSize="small" fontColor="darkgray" visibleBindingId="upsType" visibleBindingValue="nut">
+                <Label>Optional: a NUT user with instant-command permission (instcmds in upsd.users) is needed for the self-test, panel test and min/max reset actions.</Label>
+            </Field>
+            <Field id="nutUsername" type="textfield" defaultValue="" visibleBindingId="upsType" visibleBindingValue="nut">
+                <Label>NUT Username:</Label>
+            </Field>
+            <Field id="nutPassword" type="textfield" defaultValue="" secure="true" visibleBindingId="upsType" visibleBindingValue="nut">
+                <Label>NUT Password:</Label>
+            </Field>
+            <Field id="sqlLogSep" type="separator"/>
+            <Field id="sqlLogMetrics" type="checkbox" defaultValue="false">
+                <Label>Record metric history in SQL Logger:</Label>
+                <Description>Off: only status, charge and alert changes are recorded. On: load, voltages, frequency, temperature and runtime history is recorded too.</Description>
+            </Field>
         </ConfigUI>
         <States>
             <State id="status">
@@ -430,6 +449,167 @@
                 <TriggerLabel>Status</TriggerLabel>
                 <ControlPageLabel>Status</ControlPageLabel>
             </State>
+            <State id="statusText">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Status (readable)</TriggerLabel>
+                <ControlPageLabel>Status</ControlPageLabel>
+            </State>
+            <State id="lowBattery">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Low Battery</TriggerLabel>
+                <ControlPageLabel>Low Battery</ControlPageLabel>
+            </State>
+            <State id="replaceBattery">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Replace Battery (UPS flag)</TriggerLabel>
+                <ControlPageLabel>Replace Battery</ControlPageLabel>
+            </State>
+            <State id="batteryAgeWarning">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Battery Past Replacement Age</TriggerLabel>
+                <ControlPageLabel>Battery Old</ControlPageLabel>
+            </State>
+            <State id="outputOff">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Output Off</TriggerLabel>
+                <ControlPageLabel>Output Off</ControlPageLabel>
+            </State>
+            <State id="overload">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Overload</TriggerLabel>
+                <ControlPageLabel>Overload</ControlPageLabel>
+            </State>
+            <State id="onBypass">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>On Bypass</TriggerLabel>
+                <ControlPageLabel>Bypass</ControlPageLabel>
+            </State>
+            <State id="charging">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Charging</TriggerLabel>
+                <ControlPageLabel>Charging</ControlPageLabel>
+            </State>
+            <State id="voltageRegulation">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Voltage Regulation (Trim/Boost)</TriggerLabel>
+                <ControlPageLabel>Regulation</ControlPageLabel>
+            </State>
+            <State id="runtimeMinutes">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Runtime (minutes)</TriggerLabel>
+                <ControlPageLabel>Runtime</ControlPageLabel>
+            </State>
+            <State id="loadPercent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Load (%)</TriggerLabel>
+                <ControlPageLabel>Load</ControlPageLabel>
+            </State>
+            <State id="inputVoltage">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Input Voltage</TriggerLabel>
+                <ControlPageLabel>Input V</ControlPageLabel>
+            </State>
+            <State id="inputVoltageMin">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Input Voltage Minimum</TriggerLabel>
+                <ControlPageLabel>Input V Min</ControlPageLabel>
+            </State>
+            <State id="inputVoltageMax">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Input Voltage Maximum</TriggerLabel>
+                <ControlPageLabel>Input V Max</ControlPageLabel>
+            </State>
+            <State id="inputFrequency">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Input Frequency (Hz)</TriggerLabel>
+                <ControlPageLabel>Input Hz</ControlPageLabel>
+            </State>
+            <State id="outputVoltage">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Output Voltage</TriggerLabel>
+                <ControlPageLabel>Output V</ControlPageLabel>
+            </State>
+            <State id="outputCurrent">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Output Current (A)</TriggerLabel>
+                <ControlPageLabel>Output A</ControlPageLabel>
+            </State>
+            <State id="outputFrequency">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Output Frequency (Hz)</TriggerLabel>
+                <ControlPageLabel>Output Hz</ControlPageLabel>
+            </State>
+            <State id="batteryVoltage">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Battery Voltage</TriggerLabel>
+                <ControlPageLabel>Battery V</ControlPageLabel>
+            </State>
+            <State id="upsTemperature">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>UPS Temperature (C)</TriggerLabel>
+                <ControlPageLabel>Temperature</ControlPageLabel>
+            </State>
+            <State id="lastTransferReason">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Last Transfer Reason</TriggerLabel>
+                <ControlPageLabel>Last Transfer</ControlPageLabel>
+            </State>
+            <State id="batteryDate">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Battery Date</TriggerLabel>
+                <ControlPageLabel>Battery Date</ControlPageLabel>
+            </State>
+            <State id="batteryAgeYears">
+                <ValueType>Number</ValueType>
+                <TriggerLabel>Battery Age (years)</TriggerLabel>
+                <ControlPageLabel>Battery Age</ControlPageLabel>
+            </State>
+            <State id="selfTestResult">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Self-Test Result</TriggerLabel>
+                <ControlPageLabel>Self-Test</ControlPageLabel>
+            </State>
+            <State id="selfTestDate">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Self-Test Date</TriggerLabel>
+                <ControlPageLabel>Self-Test Date</ControlPageLabel>
+            </State>
+            <State id="selfTestFailed">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>Self-Test Failed</TriggerLabel>
+                <ControlPageLabel>Self-Test Failed</ControlPageLabel>
+            </State>
+            <State id="model">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Model</TriggerLabel>
+                <ControlPageLabel>Model</ControlPageLabel>
+            </State>
+            <State id="serialNumber">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Serial Number</TriggerLabel>
+                <ControlPageLabel>Serial</ControlPageLabel>
+            </State>
+            <State id="firmware">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Firmware</TriggerLabel>
+                <ControlPageLabel>Firmware</ControlPageLabel>
+            </State>
+            <State id="manufacturer">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Manufacturer</TriggerLabel>
+                <ControlPageLabel>Manufacturer</ControlPageLabel>
+            </State>
+            <State id="dataStale">
+                <ValueType>Boolean</ValueType>
+                <TriggerLabel>UPS Data Unavailable</TriggerLabel>
+                <ControlPageLabel>Data Stale</ControlPageLabel>
+            </State>
+            <State id="commError">
+                <ValueType>String</ValueType>
+                <TriggerLabel>Connection Error</TriggerLabel>
+                <ControlPageLabel>Error</ControlPageLabel>
+            </State>
+        
         </States>
         <UiDisplayStateId>displayStatus</UiDisplayStateId>
     </Device>

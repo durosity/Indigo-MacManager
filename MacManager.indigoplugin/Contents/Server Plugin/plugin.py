@@ -51,6 +51,12 @@ SQL_LOGGER_IGNORE = {
         "sentMBps,recvMBps,totalSentGB,totalRecvGB,packetsSent,packetsRecv,displayStatus",
         "totalSentGB,totalRecvGB,packetsSent,packetsRecv,displayStatus",
     ),
+    "upsMonitor": (
+        "sqlLogMetrics",
+        "timeRemaining,runtimeMinutes,loadPercent,inputVoltage,inputVoltageMin,inputVoltageMax,inputFrequency,"
+        "outputVoltage,outputCurrent,outputFrequency,batteryVoltage,upsTemperature,batteryAgeYears,displayStatus",
+        "timeRemaining,displayStatus",
+    ),
     "hostPingMonitor": (
         "sqlLogLatency",
         "latencyMs,uptimePercent,consecutiveSuccesses,totalChecks,lastUpTime,displayStatus",
@@ -97,6 +103,9 @@ class Plugin(indigo.PluginBase):
         self.wan_ipv4_states        = {}
         self.wan_ipv6_states        = {}
         self.host_up_states         = {}
+        self.ups_flag_states        = {}
+        self.ups_comm_errors        = {}
+        self.nut_last_error         = ""
         self.speedtest_low_states   = {}
         self.glances_reachable_states = {}
         self.glances_cpu_high_states  = {}
@@ -143,6 +152,8 @@ class Plugin(indigo.PluginBase):
     def deviceStartComm(self, device):
         log(f"Starting device: {device.name}")
         
+        # Pick up any states added in Devices.xml since this device was created
+        device.stateListOrDisplayStateIdChanged()
         self._apply_sql_logger_ignore(device)
         
         self.devices[device.id]           = device
@@ -247,7 +258,8 @@ class Plugin(indigo.PluginBase):
                         self.glances_cpu_high_states, self.glances_mem_high_states,
                         self.glances_cpu_high_counters, self.glances_mem_high_counters,
                         self.dns_resolvable_states, self.dns_ipv4_states,
-                        self.dns_ipv6_states):
+                        self.dns_ipv6_states, self.ups_flag_states,
+                        self.ups_comm_errors):
             if device.id in tracker:
                 del tracker[device.id]
         
@@ -298,6 +310,8 @@ class Plugin(indigo.PluginBase):
                             should_fire = not self.port_reachable_states.get(device_id, True)
                         elif pending['type'] == 'host_down':
                             should_fire = not self.host_up_states.get(device_id, True)
+                        elif pending['type'] == 'ups_on_battery':
+                            should_fire = self.ups_flag_states.get(device_id, {}).get('onBattery', False)
                         elif pending['type'] == 'glances_unreachable':
                             should_fire = not self.glances_reachable_states.get(device_id, True)
                         
@@ -1028,100 +1042,368 @@ class Plugin(indigo.PluginBase):
             log(f"Error updating macOS UPS: {str(e)}", level="ERROR")
             device.updateStateOnServer('displayStatus', "Error")
     
+    ########################################
+    # UPS (NUT / apcupsd) — shared processing
+    ########################################
+
+    # apcupsd STATUS words -> NUT-style flags
+    APCUPSD_FLAG_MAP = {
+        "ONLINE": "OL", "ONBATT": "OB", "LOWBATT": "LB", "REPLACEBATT": "RB",
+        "OVERLOAD": "OVER", "TRIM": "TRIM", "BOOST": "BOOST", "CAL": "CAL",
+        "COMMLOST": "COMMLOST", "SHUTTING": "FSD", "NOBATT": "NOBATT",
+    }
+
+    # apcupsd SELFTEST codes -> readable result
+    APCUPSD_SELFTEST_MAP = {
+        "OK": "OK", "NO": "No test", "BT": "Failed (battery capacity)",
+        "NG": "Failed (overload)", "IP": "In progress",
+    }
+
+    @staticmethod
+    def _ups_num(value):
+        """Extract the first number from a value like '241.90' or '13.0 Percent'."""
+        if value is None:
+            return None
+        m = re.search(r"-?\d+(?:\.\d+)?", str(value))
+        if not m:
+            return None
+        try:
+            return float(m.group(0))
+        except ValueError:
+            return None
+
+    @staticmethod
+    def _ups_parse_date(value):
+        """Parse the date formats NUT/apcupsd use. Returns a date or None.
+        APC units report US-style mm/dd/yy (battery.date) and mm/dd/yyyy (ups.test.date)."""
+        if not value:
+            return None
+        text = str(value).strip()
+        candidates = [text, text.split()[0]] if text.split() else [text]
+        formats = ("%m/%d/%y", "%m/%d/%Y", "%Y-%m-%d", "%Y/%m/%d",
+                   "%Y-%m-%d %H:%M:%S %z", "%a %b %d %H:%M:%S %Z %Y")
+        for cand in candidates:
+            for fmt in formats:
+                try:
+                    return datetime.strptime(cand, fmt).date()
+                except ValueError:
+                    continue
+        return None
+
+    def _ups_normalise_nut(self, d):
+        status = d.get("ups.status", "UNKNOWN")
+        runtime = self._ups_num(d.get("battery.runtime"))
+        return {
+            "status":      status,
+            "flags":       set(status.upper().split()),
+            "charge":      self._ups_num(d.get("battery.charge")),
+            "runtime_sec": runtime,
+            "load":        self._ups_num(d.get("ups.load")),
+            "in_v":        self._ups_num(d.get("input.voltage")),
+            "in_vmin":     self._ups_num(d.get("input.voltage.minimum")),
+            "in_vmax":     self._ups_num(d.get("input.voltage.maximum")),
+            "in_freq":     self._ups_num(d.get("input.frequency")),
+            "out_v":       self._ups_num(d.get("output.voltage")),
+            "out_i":       self._ups_num(d.get("output.current")),
+            "out_freq":    self._ups_num(d.get("output.frequency")),
+            "batt_v":      self._ups_num(d.get("battery.voltage")),
+            "temp":        self._ups_num(d.get("ups.temperature")),
+            "xfer_reason": d.get("input.transfer.reason"),
+            "batt_date":   d.get("battery.date") or d.get("battery.mfr.date"),
+            "test_result": d.get("ups.test.result"),
+            "test_date":   d.get("ups.test.date"),
+            "model":       d.get("ups.model") or d.get("device.model"),
+            "serial":      d.get("ups.serial") or d.get("device.serial"),
+            "firmware":    d.get("ups.firmware"),
+            "mfr":         d.get("ups.mfr") or d.get("device.mfr"),
+        }
+
+    def _ups_normalise_apcupsd(self, d):
+        status = d.get("STATUS", "UNKNOWN")
+        flags = set()
+        for word in status.upper().split():
+            if word in self.APCUPSD_FLAG_MAP:
+                flags.add(self.APCUPSD_FLAG_MAP[word])
+        minutes = self._ups_num(d.get("TIMELEFT"))
+        selftest = d.get("SELFTEST")
+        if selftest is not None:
+            selftest = self.APCUPSD_SELFTEST_MAP.get(selftest.strip().upper(), selftest)
+        return {
+            "status":      status,
+            "flags":       flags,
+            "charge":      self._ups_num(d.get("BCHARGE")),
+            "runtime_sec": minutes * 60 if minutes is not None else None,
+            "load":        self._ups_num(d.get("LOADPCT")),
+            "in_v":        self._ups_num(d.get("LINEV")),
+            "in_vmin":     self._ups_num(d.get("MINLINEV")),
+            "in_vmax":     self._ups_num(d.get("MAXLINEV")),
+            "in_freq":     self._ups_num(d.get("LINEFREQ")),
+            "out_v":       self._ups_num(d.get("OUTPUTV")),
+            "out_i":       None,
+            "out_freq":    None,
+            "batt_v":      self._ups_num(d.get("BATTV")),
+            "temp":        self._ups_num(d.get("ITEMP")),
+            "xfer_reason": d.get("LASTXFER"),
+            "batt_date":   d.get("BATTDATE"),
+            "test_result": selftest,
+            "test_date":   d.get("LASTSTEST"),
+            "model":       d.get("MODEL"),
+            "serial":      d.get("SERIALNO"),
+            "firmware":    d.get("FIRMWARE"),
+            "mfr":         "APC" if d.get("MODEL") else None,
+        }
+
+    def _ups_apply(self, device, u, label):
+        """Turn normalised UPS data into device states, display text and triggers."""
+        flags   = u["flags"]
+        charge  = u["charge"] if u["charge"] is not None else 0.0
+        runtime = u["runtime_sec"]
+
+        on_battery  = "OB" in flags or "DISCHRG" in flags
+        output_off  = "OFF" in flags
+        overload    = "OVER" in flags
+        replace_flg = "RB" in flags
+        on_bypass   = "BYPASS" in flags
+        charging    = "CHRG" in flags
+
+        try:
+            low_threshold = float(device.pluginProps.get("lowBatteryThreshold", "20"))
+        except (TypeError, ValueError):
+            low_threshold = 20.0
+        low_battery = "LB" in flags or charge < low_threshold
+
+        if "TRIM" in flags:
+            regulation = "Trim"
+        elif "BOOST" in flags:
+            regulation = "Boost"
+        else:
+            regulation = "None"
+
+        # Battery age
+        batt_date = self._ups_parse_date(u["batt_date"])
+        batt_age = None
+        if batt_date:
+            batt_age = round((datetime.now().date() - batt_date).days / 365.25, 1)
+        try:
+            replace_years = float(device.pluginProps.get("batteryReplaceYears", "4"))
+        except (TypeError, ValueError):
+            replace_years = 4.0
+        age_warning = bool(batt_age is not None and replace_years > 0 and batt_age >= replace_years)
+
+        # Self-test
+        test_result = (u["test_result"] or "").strip()
+        tr = test_result.lower()
+        test_failed = bool(tr) and any(w in tr for w in ("fail", "error", "warning", "invalid"))
+        if tr in ("ok", "done and passed", "no test", "no test initiated", "in progress"):
+            test_failed = False
+        test_date = self._ups_parse_date(u["test_date"])
+
+        # Readable status
+        words = []
+        if output_off:
+            words.append("Output off")
+        elif on_battery:
+            words.append("On battery")
+        elif on_bypass:
+            words.append("On bypass")
+        elif "OL" in flags:
+            words.append("Online")
+        if charging:
+            words.append("Charging")
+        if "LB" in flags:
+            words.append("Low battery")
+        if replace_flg:
+            words.append("Replace battery")
+        if overload:
+            words.append("Overload")
+        if regulation == "Trim":
+            words.append("Trimming voltage")
+        elif regulation == "Boost":
+            words.append("Boosting voltage")
+        if "CAL" in flags:
+            words.append("Calibrating")
+        if "FSD" in flags:
+            words.append("Forced shutdown")
+        if "COMMLOST" in flags:
+            words.append("Comms lost")
+        status_text = ", ".join(words) if words else u["status"]
+
+        time_remaining = f"{int(runtime / 60)} min" if runtime and runtime > 0 else "calculating..."
+
+        if output_off:
+            display = f"Output Off | {round(charge, 1)}%"
+        elif on_battery:
+            display = f"On Battery | {round(charge, 1)}% | {time_remaining}"
+        elif on_bypass:
+            display = f"On Bypass | {round(charge, 1)}%"
+        else:
+            display = f"Online | {round(charge, 1)}%"
+        if overload:
+            display += " | Overload"
+        if low_battery and not output_off:
+            display += " | Low Battery"
+        if replace_flg or age_warning:
+            display += " | Replace Battery"
+
+        states = [
+            {"key": "status",            "value": u["status"]},
+            {"key": "statusText",        "value": status_text},
+            {"key": "batteryCharge",     "value": round(charge, 1)},
+            {"key": "timeRemaining",     "value": time_remaining},
+            {"key": "onBattery",         "value": on_battery},
+            {"key": "lowBattery",        "value": low_battery},
+            {"key": "replaceBattery",    "value": replace_flg},
+            {"key": "outputOff",         "value": output_off},
+            {"key": "overload",          "value": overload},
+            {"key": "onBypass",          "value": on_bypass},
+            {"key": "charging",          "value": charging},
+            {"key": "voltageRegulation", "value": regulation},
+            {"key": "batteryAgeWarning", "value": age_warning},
+            {"key": "selfTestFailed",    "value": test_failed},
+            {"key": "displayStatus",     "value": display},
+        ]
+        numeric = (
+            ("runtimeMinutes",  round(runtime / 60, 1) if runtime is not None else None),
+            ("loadPercent",     u["load"]),
+            ("inputVoltage",    u["in_v"]),
+            ("inputVoltageMin", u["in_vmin"]),
+            ("inputVoltageMax", u["in_vmax"]),
+            ("inputFrequency",  u["in_freq"]),
+            ("outputVoltage",   u["out_v"]),
+            ("outputCurrent",   u["out_i"]),
+            ("outputFrequency", u["out_freq"]),
+            ("batteryVoltage",  u["batt_v"]),
+            ("upsTemperature",  u["temp"]),
+            ("batteryAgeYears", batt_age),
+        )
+        for key, val in numeric:
+            if val is not None:
+                states.append({"key": key, "value": round(float(val), 2)})
+        text = (
+            ("lastTransferReason", u["xfer_reason"]),
+            ("batteryDate",        batt_date.isoformat() if batt_date else u["batt_date"]),
+            ("selfTestResult",     test_result or None),
+            ("selfTestDate",       test_date.isoformat() if test_date else u["test_date"]),
+            ("model",              u["model"]),
+            ("serialNumber",       u["serial"]),
+            ("firmware",           u["firmware"]),
+            ("manufacturer",       u["mfr"]),
+        )
+        for key, val in text:
+            if val is not None:
+                states.append({"key": key, "value": str(val).strip()})
+
+        device.updateStatesOnServer(states)
+
+        # Edge-detected logging and triggers. The first poll after start only records state.
+        current = {
+            "onBattery": on_battery, "lowBattery": low_battery,
+            "replace": replace_flg or age_warning, "overload": overload,
+            "outputOff": output_off, "testFailed": test_failed,
+        }
+        prev = self.ups_flag_states.get(device.id)
+        self.ups_flag_states[device.id] = current
+        if prev is None:
+            return
+
+        def rising(key):
+            return current[key] and not prev.get(key, False)
+
+        if rising("onBattery"):
+            log(f"UPS '{label}' is on battery ({round(charge, 1)}%, {time_remaining})", level="WARNING")
+            for trigger in indigo.triggers.iter(filter="self.upsOnBattery"):
+                if str(trigger.pluginProps.get("upsDevice", "")) == str(device.id):
+                    try:
+                        delay = int(trigger.pluginProps.get("delayMinutes", "0"))
+                        repeat = int(trigger.pluginProps.get("repeatMinutes", "0"))
+                    except (TypeError, ValueError):
+                        delay, repeat = 0, 0
+                    self._fire_delayed_or_immediate(device, trigger, "ups_on_battery", delay, repeat)
+        elif prev.get("onBattery") and not on_battery:
+            log(f"UPS '{label}' is back on mains power")
+            for tkey in list(self.pending_triggers.keys()):
+                if tkey.startswith(f"ups_on_battery_{device.id}_"):
+                    del self.pending_triggers[tkey]
+            self._ups_fire(device, "self.upsOnMains")
+
+        if rising("lowBattery"):
+            log(f"UPS '{label}' battery low: {round(charge, 1)}% (threshold: {low_threshold:g}%)", level="WARNING")
+            self._ups_fire(device, "self.upsLowBattery")
+        if rising("replace"):
+            reason = "UPS reports replace battery" if replace_flg else f"battery is {batt_age} years old"
+            log(f"UPS '{label}' battery needs replacing ({reason})", level="WARNING")
+            self._ups_fire(device, "self.upsReplaceBattery")
+        if rising("overload"):
+            log(f"UPS '{label}' is overloaded ({u['load']}% load)", level="WARNING")
+            self._ups_fire(device, "self.upsOverload")
+        if rising("outputOff"):
+            log(f"UPS '{label}' output is off", level="WARNING")
+            self._ups_fire(device, "self.upsOutputOff")
+        if rising("testFailed"):
+            log(f"UPS '{label}' self-test result: {test_result}", level="WARNING")
+            self._ups_fire(device, "self.upsSelfTestFailed")
+
+    def _ups_fire(self, device, event_filter):
+        for trigger in indigo.triggers.iter(filter=event_filter):
+            if str(trigger.pluginProps.get("upsDevice", "")) == str(device.id):
+                indigo.trigger.execute(trigger)
+
+    def _ups_comm_error(self, device, label, error):
+        """NUT/apcupsd gave no data. Log once per episode, keep last-known readings."""
+        stale = "DATA-STALE" in error.upper()
+        prev = self.ups_comm_errors.get(device.id)
+        self.ups_comm_errors[device.id] = error
+        if prev != error:
+            if stale:
+                log(f"UPS '{label}': NUT reports DATA-STALE - the NUT driver isn't receiving data from the UPS. "
+                    f"States keep their last values until it recovers.", level="WARNING")
+            else:
+                log(f"UPS '{label}': {error}", level="ERROR")
+        device.updateStatesOnServer([
+            {"key": "dataStale",     "value": True},
+            {"key": "commError",     "value": error},
+            {"key": "displayStatus", "value": "Data Stale" if stale else "No Data"},
+        ])
+        if prev is None:
+            self._ups_fire(device, "self.upsDataUnavailable")
+
+    def _ups_comm_ok(self, device, label):
+        if device.id in self.ups_comm_errors:
+            del self.ups_comm_errors[device.id]
+            log(f"UPS '{label}': data available again")
+            self._ups_fire(device, "self.upsDataRestored")
+        if device.states.get("dataStale", False) or device.states.get("commError", ""):
+            device.updateStatesOnServer([
+                {"key": "dataStale", "value": False},
+                {"key": "commError", "value": ""},
+            ])
+
     def update_ups_nut(self, device):
         """Update UPS status using NUT"""
         try:
             ups_host = str(device.pluginProps.get("upsHost", "localhost"))
             ups_port = int(device.pluginProps.get("upsPort", "3493"))
             ups_name = str(device.pluginProps.get("upsName", ""))
-            
+
             if not ups_name:
                 device.updateStateOnServer('displayStatus', "No UPS name configured")
                 return
-            
-            # Query NUT server
+
             ups_data = self.query_nut_server(ups_host, ups_port, ups_name)
-            
             if ups_data:
-                status = ups_data.get('ups.status', 'UNKNOWN')
-                battery_charge = float(ups_data.get('battery.charge', 0))
-                battery_runtime = float(ups_data.get('battery.runtime', 0)) / 60  # Convert to minutes
-                on_battery = 'OB' in status or 'DISCHRG' in status
-                
-                # Format time remaining
-                time_remaining = f"{int(battery_runtime)} min" if battery_runtime > 0 else "calculating..."
-                
-                # Build display status
-                if on_battery:
-                    display_status = f"On Battery | {round(battery_charge, 1)}% | {time_remaining}"
-                else:
-                    display_status = f"Online | {round(battery_charge, 1)}%"
-                
-                # Check low battery threshold
-                low_battery_threshold = int(device.pluginProps.get("lowBatteryThreshold", "20"))
-                if battery_charge < low_battery_threshold:
-                    log(f"UPS {ups_name} battery low: {round(battery_charge, 1)}% (threshold: {low_battery_threshold}%)", level="WARNING")
-                
-                state_list = [
-                    {'key': 'status', 'value': status},
-                    {'key': 'batteryCharge', 'value': round(battery_charge, 1)},
-                    {'key': 'timeRemaining', 'value': time_remaining},
-                    {'key': 'onBattery', 'value': on_battery},
-                    {'key': 'displayStatus', 'value': display_status}
-                ]
-                
-                device.updateStatesOnServer(state_list)
+                self._ups_comm_ok(device, ups_name)
+                self._ups_apply(device, self._ups_normalise_nut(ups_data), ups_name)
             else:
-                device.updateStateOnServer('displayStatus', "Error connecting to NUT")
-                
+                self._ups_comm_error(device, ups_name, self.nut_last_error or "no data from NUT server")
+
         except Exception as e:
             log(f"Error updating NUT UPS: {str(e)}", level="ERROR")
             device.updateStateOnServer('displayStatus', "Error")
-    
-    def update_ups_apcupsd(self, device):
-        """Update UPS status using apcupsd"""
-        try:
-            ups_host = str(device.pluginProps.get("upsHost", "localhost"))
-            ups_port = int(device.pluginProps.get("apcupsdPort", "3551"))
-            
-            # Query apcupsd server
-            ups_data = self.query_apcupsd_server(ups_host, ups_port)
-            
-            if ups_data:
-                status = ups_data.get('STATUS', 'UNKNOWN')
-                battery_charge = float(ups_data.get('BCHARGE', 0))
-                time_left = ups_data.get('TIMELEFT', '0.0 Minutes')
-                on_battery = 'ONBATT' in status or 'DISCHRG' in status
-                
-                # Build display status
-                if on_battery:
-                    display_status = f"On Battery | {round(battery_charge, 1)}% | {time_left}"
-                else:
-                    display_status = f"Online | {round(battery_charge, 1)}%"
-                
-                # Check low battery threshold
-                low_battery_threshold = int(device.pluginProps.get("lowBatteryThreshold", "20"))
-                if battery_charge < low_battery_threshold:
-                    log(f"UPS battery low: {round(battery_charge, 1)}% (threshold: {low_battery_threshold}%)", level="WARNING")
-                
-                state_list = [
-                    {'key': 'status', 'value': status},
-                    {'key': 'batteryCharge', 'value': round(battery_charge, 1)},
-                    {'key': 'timeRemaining', 'value': time_left},
-                    {'key': 'onBattery', 'value': on_battery},
-                    {'key': 'displayStatus', 'value': display_status}
-                ]
-                
-                device.updateStatesOnServer(state_list)
-            else:
-                device.updateStateOnServer('displayStatus', "Error connecting to apcupsd")
-                
-        except Exception as e:
-            log(f"Error updating apcupsd UPS: {str(e)}", level="ERROR")
-            device.updateStateOnServer('displayStatus', "Error")
-    
+
     def query_nut_server(self, host, port, ups_name):
-        """Query NUT server for UPS data"""
+        """Query NUT server for UPS data. On failure returns None and leaves the
+        reason in self.nut_last_error (logged once per episode by the caller)."""
+        self.nut_last_error = ""
         try:
             self.debugLog(f"Connecting to NUT server at {host}:{port} for UPS '{ups_name}'")
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -1159,11 +1441,13 @@ class Plugin(indigo.PluginBase):
             
             # Check for errors
             if response.startswith("ERR"):
-                log(f"NUT server error: {response.strip()}", level="ERROR")
+                self.nut_last_error = response.strip()
                 return None
             
             # Parse response
             ups_data = {}
+            if not response:
+                self.nut_last_error = "no response from NUT server"
             for line in response.split('\n'):
                 if line.startswith('VAR'):
                     parts = line.split('"')
@@ -1176,53 +1460,136 @@ class Plugin(indigo.PluginBase):
             return ups_data if ups_data else None
             
         except socket.timeout:
-            log(f"NUT server connection timeout to {host}:{port}", level="ERROR")
+            self.nut_last_error = f"connection timeout to {host}:{port}"
             return None
         except ConnectionRefusedError:
-            log(f"NUT server connection refused at {host}:{port} - is NUT running?", level="ERROR")
+            self.nut_last_error = f"connection refused at {host}:{port} - is NUT running?"
             return None
         except Exception as e:
-            log(f"Error querying NUT server at {host}:{port}: {str(e)}", level="ERROR")
+            self.nut_last_error = f"error querying {host}:{port}: {e}"
             return None
     
-    def query_apcupsd_server(self, host, port):
-        """Query apcupsd server for UPS data"""
+    def update_ups_apcupsd(self, device):
+        """Update UPS status using apcupsd"""
         try:
-            sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            sock.settimeout(5)
-            sock.connect((host, port))
-            
-            # Request status (apcupsd expects 6-byte status request)
+            ups_host = str(device.pluginProps.get("upsHost", "localhost"))
+            ups_port = int(device.pluginProps.get("apcupsdPort", "3551"))
+
+            ups_data = self.query_apcupsd_server(ups_host, ups_port)
+            if ups_data:
+                label = ups_data.get("UPSNAME") or ups_host
+                self._ups_comm_ok(device, label)
+                self._ups_apply(device, self._ups_normalise_apcupsd(ups_data), label)
+            else:
+                self._ups_comm_error(device, ups_host, f"no data from apcupsd at {ups_host}:{ups_port}")
+
+        except Exception as e:
+            log(f"Error updating apcupsd UPS: {str(e)}", level="ERROR")
+            device.updateStateOnServer('displayStatus', "Error")
+
+    def query_apcupsd_server(self, host, port):
+        """Query apcupsd's NIS server. Each record is prefixed with a 2-byte length;
+        a zero-length record ends the response."""
+        try:
+            sock = socket.create_connection((host, port), timeout=5)
             sock.sendall(b'\x00\x06status')
-            
-            response = b""
+
+            buf = b""
             while True:
                 data = sock.recv(4096)
                 if not data:
                     break
-                response += data
-                if len(response) > 4096:  # Safety limit
+                buf += data
+                if b"\x00\x00" in buf[-4:] or len(buf) > 65536:
                     break
-            
             sock.close()
-            
-            # Parse response
+
             ups_data = {}
-            response_str = response.decode('latin-1', errors='ignore')
-            for line in response_str.split('\n'):
-                if ':' in line:
-                    parts = line.split(':', 1)
-                    if len(parts) == 2:
-                        key = parts[0].strip()
-                        value = parts[1].strip()
-                        ups_data[key] = value
-            
-            return ups_data
-            
+            pos = 0
+            while pos + 2 <= len(buf):
+                length = int.from_bytes(buf[pos:pos + 2], "big")
+                pos += 2
+                if length == 0:
+                    break
+                record = buf[pos:pos + length].decode('latin-1', errors='ignore')
+                pos += length
+                if ':' in record:
+                    key, value = record.split(':', 1)
+                    ups_data[key.strip()] = value.strip()
+
+            return ups_data if ups_data else None
+
         except Exception as e:
             self.debugLog(f"Error querying apcupsd server: {str(e)}")
             return None
-            
+
+    def nut_instant_command(self, host, port, ups_name, username, password, command):
+        """Send a NUT instant command (INSTCMD). Returns (ok, message)."""
+        sock = socket.create_connection((host, port), timeout=10)
+        reader = sock.makefile("r", encoding="utf-8", errors="ignore")
+
+        def send(line):
+            sock.sendall((line + "\n").encode())
+            return reader.readline().strip()
+
+        try:
+            reply = send(f"USERNAME {username}")
+            if not reply.startswith("OK"):
+                return False, f"username rejected ({reply})"
+            reply = send(f"PASSWORD {password}")
+            if not reply.startswith("OK"):
+                return False, f"password rejected ({reply})"
+            reply = send(f"INSTCMD {ups_name} {command}")
+            ok = reply.startswith("OK")
+            try:
+                send("LOGOUT")
+            except Exception:
+                pass
+            return ok, reply
+        finally:
+            try:
+                reader.close()
+                sock.close()
+            except Exception:
+                pass
+
+    def _ups_command_action(self, device, command, description):
+        try:
+            props = device.pluginProps
+            if props.get("upsType", "macos") != "nut":
+                log(f"{device.name}: '{description}' is only available for NUT UPS devices", level="ERROR")
+                return
+            username = str(props.get("nutUsername", "")).strip()
+            password = str(props.get("nutPassword", ""))
+            if not username:
+                log(f"{device.name}: set a NUT username and password in the device config to send UPS commands", level="ERROR")
+                return
+            ok, reply = self.nut_instant_command(
+                str(props.get("upsHost", "localhost")), int(props.get("upsPort", "3493")),
+                str(props.get("upsName", "")), username, password, command)
+            if ok:
+                log(f"{device.name}: {description} started")
+            else:
+                log(f"{device.name}: {description} failed: {reply}", level="ERROR")
+        except Exception as e:
+            log(f"{device.name}: {description} failed: {e}", level="ERROR")
+
+    def upsBatteryTest(self, action, device):
+        self._ups_command_action(device, "test.battery.start", "battery self-test")
+
+    def upsPanelTest(self, action, device):
+        self._ups_command_action(device, "test.panel.start", "front panel test")
+
+    def upsResetMinMax(self, action, device):
+        self._ups_command_action(device, "reset.input.minmax", "input voltage min/max reset")
+
+    def upsUpdateNow(self, action, device):
+        try:
+            self.update_ups_monitor(device)
+            self.last_update_times[device.id] = time.time()
+        except Exception as e:
+            log(f"{device.name}: UPS update failed: {e}", level="ERROR")
+
     ########################################
     # ACTION HANDLERS
     ########################################

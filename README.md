@@ -63,7 +63,21 @@ Like Application Monitor but for arbitrary process names. Triggers on start/stop
 Reports up/down status, IP, MAC address, and traffic stats for a named interface (`en0`, `utun3`, etc.). Triggers on interface up/down with optional delay/repeat.
 
 ### UPS Monitor
-Reads battery level, runtime, load and online/on-battery status from a running NUT (`upsc`) or apcupsd (`apcaccess`) instance. Works with most consumer and prosumer UPS hardware.
+Reads a running NUT (`upsd`) or apcupsd server, or a UPS connected directly to the Mac (macOS built-in). Works with most consumer and prosumer UPS hardware.
+
+**States (NUT and apcupsd):**
+- Status: raw status, a readable status, and on/off flags for on battery, low battery, replace battery, output off, overload, on bypass and charging, plus voltage regulation (Trim/Boost)
+- Battery: charge, runtime, battery voltage, battery date and age in years, and a battery-age warning ("Replace Battery After (years)" setting, default 4; 0 turns it off)
+- Power: load %, input voltage (with min/max), input and output frequency, output voltage and current, last transfer reason
+- Health: UPS temperature, self-test result and date, self-test failed flag
+- Info: model, serial number, firmware, manufacturer
+- Connection: `dataStale` and `commError`. If the server reports `DATA-STALE` or can't be reached, the device shows "Data Stale" / "No Data", keeps its last readings, and logs once when it starts and once when it clears
+
+Not every UPS or driver reports every value; states the UPS doesn't provide are left blank.
+
+**Triggers:** UPS On Battery (with delay/repeat), UPS Back On Mains, UPS Low Battery, UPS Battery Needs Replacing (UPS flag or battery age), UPS Overload, UPS Output Off, UPS Self-Test Failed, UPS Data Unavailable, UPS Data Restored.
+
+**Actions:** Update UPS Now, plus (NUT only) Start Battery Self-Test, Start Front Panel Test and Reset Input Voltage Min/Max. The NUT actions need a NUT user with `instcmds` permission in `upsd.users`, entered in the device config. Commands that could cut power (load off, shutdown, calibrate, bypass) are deliberately not offered.
 
 ### Caffeinate
 Wraps `caffeinate` to prevent your Mac sleeping. Toggle from Indigo, scenes or schedules. Detects when something else has already engaged caffeinate (external triggers).
@@ -119,6 +133,7 @@ Each affected device type has an opt-in checkbox at the bottom of its config, **
 | Application Monitor | Running/stopped and PID only (`cpuPercent`, `memoryMB`, `displayStatus` ignored) | CPU and memory recorded too |
 | Network Interface | Up/down, errors and drops only | `sentMBps` / `recvMBps` recorded too (cumulative totals and packet counters always ignored) |
 | Host Ping Monitor | Up/down, failed pings and packet loss only | `latencyMs` recorded too (`uptimePercent`, `consecutiveSuccesses`, `totalChecks`, `lastUpTime`, `displayStatus` always ignored) |
+| UPS Monitor (v1.6.4+) | Status, charge, flags and alerts only (load, voltages, frequencies, temperature, runtime, battery age, `timeRemaining`, `displayStatus` ignored) | Load, voltages, frequencies, temperature, runtime and battery age recorded too |
 
 ---
 
@@ -175,6 +190,18 @@ When opening an issue, please include:
 ---
 
 ## Changelog
+
+### v1.6.4
+- UPS Monitor: many new states from NUT and apcupsd (status flags, load, voltages, frequency, temperature, battery date/age, self-test result, last transfer reason, model/serial/firmware).
+- UPS Monitor: new triggers (on battery, back on mains, low battery, battery needs replacing, overload, output off, self-test failed, data unavailable, data restored).
+- UPS Monitor: new actions (update now; NUT battery self-test, front panel test, reset input min/max).
+- UPS Monitor: `DATA-STALE` and connection errors are logged once per episode instead of every poll; the device shows "Data Stale" / "No Data" and keeps its last readings.
+- UPS Monitor: status `OFF` (output switched off) is now shown as "Output Off" instead of "Online".
+- UPS Monitor: low-battery warning logged once when it starts, not every poll.
+- UPS Monitor: SQL Logger opt-in checkbox, matching the other device types.
+- apcupsd: rewrote the network reader to handle apcupsd's record format correctly.
+- All devices: existing devices now pick up newly added states automatically when they start.
+- Info.plist `CFBundleVersion` fixed at 1.0.0 for the Indigo Plugin Store.
 
 ### v1.6.3
 - SQL Logger history reduction: noisy states on System Monitor, Application Monitor, Network Interface and Host Ping Monitor are excluded from SQL Logger via `sqlLoggerIgnoreStates`, with per-device opt-in checkboxes (see above).

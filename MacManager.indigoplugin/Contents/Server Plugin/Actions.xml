@@ -312,4 +312,46 @@
             </Field>
         </ConfigUI>
     </Action>
+
+    <!-- UPS Monitor Actions -->
+    <Action id="upsUpdateNow" deviceFilter="self.upsMonitor">
+        <CallbackMethod>upsUpdateNow</CallbackMethod>
+        <Name>Update UPS Now</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Immediately re-reads the UPS and updates its states.</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="upsBatteryTest" deviceFilter="self.upsMonitor">
+        <CallbackMethod>upsBatteryTest</CallbackMethod>
+        <Name>UPS: Start Battery Self-Test</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Asks the UPS to run a battery self-test (NUT only; needs a NUT username/password on the device).</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="upsPanelTest" deviceFilter="self.upsMonitor">
+        <CallbackMethod>upsPanelTest</CallbackMethod>
+        <Name>UPS: Start Front Panel Test</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Asks the UPS to test its front panel lights and beeper (NUT only; needs a NUT username/password on the device).</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
+    <Action id="upsResetMinMax" deviceFilter="self.upsMonitor">
+        <CallbackMethod>upsResetMinMax</CallbackMethod>
+        <Name>UPS: Reset Input Voltage Min/Max</Name>
+        <ConfigUI>
+            <Field id="description" type="label">
+                <Label>Resets the UPS's recorded minimum/maximum input voltage (NUT only; needs a NUT username/password on the device).</Label>
+            </Field>
+        </ConfigUI>
+    </Action>
+
 </Actions>
