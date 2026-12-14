@@ -26,6 +26,7 @@
 
     <Action id="restartApplication" deviceFilter="self">
         <Name>Restart Application</Name>
+        <CallbackMethod>restartApplication</CallbackMethod>
         <ConfigUI>
             <Field id="appName" type="textfield" defaultValue="">
                 <Label>Application Name:</Label>
@@ -39,6 +40,7 @@
     <!-- Process Control Actions -->
     <Action id="killProcess" deviceFilter="self">
         <Name>Kill Process</Name>
+        <CallbackMethod>killProcess</CallbackMethod>
         <ConfigUI>
             <Field id="killBy" type="menu" defaultValue="name">
                 <Label>Kill By:</Label>
@@ -67,6 +69,7 @@
     <!-- Volume Control Actions -->
     <Action id="ejectVolume" deviceFilter="self">
         <Name>Eject Volume</Name>
+        <CallbackMethod>ejectVolume</CallbackMethod>
         <ConfigUI>
             <Field id="mountPoint" type="textfield" defaultValue="/Volumes/">
                 <Label>Mount Point:</Label>
@@ -79,6 +82,7 @@
 
     <Action id="mountVolume" deviceFilter="self">
         <Name>Mount Volume</Name>
+        <CallbackMethod>mountVolume</CallbackMethod>
         <ConfigUI>
             <Field id="volumePath" type="textfield" defaultValue="">
                 <Label>Volume Path or URL:</Label>
@@ -89,6 +93,7 @@
     <!-- System Power Actions -->
     <Action id="sleepSystem" deviceFilter="self">
         <Name>Sleep System</Name>
+        <CallbackMethod>sleepSystem</CallbackMethod>
         <ConfigUI>
             <Field id="confirmSleep" type="checkbox" defaultValue="true">
                 <Label>Require confirmation:</Label>
@@ -98,6 +103,7 @@
 
     <Action id="restartSystem" deviceFilter="self">
         <Name>Restart System</Name>
+        <CallbackMethod>restartSystem</CallbackMethod>
         <ConfigUI>
             <Field id="confirmRestart" type="checkbox" defaultValue="true">
                 <Label>Require confirmation:</Label>
@@ -110,6 +116,7 @@
 
     <Action id="shutdownSystem" deviceFilter="self">
         <Name>Shutdown System</Name>
+        <CallbackMethod>shutdownSystem</CallbackMethod>
         <ConfigUI>
             <Field id="confirmShutdown" type="checkbox" defaultValue="true">
                 <Label>Require confirmation:</Label>
@@ -123,6 +130,7 @@
     <!-- Shell Command Action -->
     <Action id="runShellCommand" deviceFilter="self">
         <Name>Run Shell Command</Name>
+        <CallbackMethod>runShellCommand</CallbackMethod>
         <ConfigUI>
             <Field id="command" type="textfield" defaultValue="">
                 <Label>Command:</Label>
@@ -142,6 +150,7 @@
     <!-- Audio Control Actions -->
     <Action id="setSystemVolume" deviceFilter="self">
         <Name>Set System Volume</Name>
+        <CallbackMethod>setSystemVolume</CallbackMethod>
         <ConfigUI>
             <Field id="volumeLevel" type="textfield" defaultValue="50">
                 <Label>Volume Level (0-100):</Label>
@@ -151,6 +160,7 @@
 
     <Action id="muteSystem" deviceFilter="self">
         <Name>Mute/Unmute System</Name>
+        <CallbackMethod>muteSystem</CallbackMethod>
         <ConfigUI>
             <Field id="muteState" type="menu" defaultValue="toggle">
                 <Label>Action:</Label>
@@ -166,6 +176,7 @@
     <!-- Screen Lock Action -->
     <Action id="lockScreen" deviceFilter="self">
         <Name>Lock Screen</Name>
+        <CallbackMethod>lockScreen</CallbackMethod>
         <ConfigUI>
             <Field id="description" type="label">
                 <Label>Immediately locks the screen and requires password to unlock.</Label>
@@ -176,6 +187,7 @@
     <!-- Clipboard Reader Action -->
     <Action id="readClipboard" deviceFilter="self">
         <Name>Read Clipboard to Variable</Name>
+        <CallbackMethod>readClipboard</CallbackMethod>
         <ConfigUI>
             <Field id="variableId" type="menu">
                 <Label>Save to Variable:</Label>

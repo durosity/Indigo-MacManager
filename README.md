@@ -191,6 +191,9 @@ When opening an issue, please include:
 
 ## Changelog
 
+### v1.6.5
+- Fixed 12 actions that did nothing because they weren't wired to their handlers (Indigo logged "plugin does not have a <CallbackMethod> specified"): Restart Application, Kill Process, Eject Volume, Mount Volume, Sleep, Restart, Shut Down, Run Shell Command, Set System Volume, Mute, Lock Screen, Read Clipboard.
+
 ### v1.6.4
 - UPS Monitor: many new states from NUT and apcupsd (status flags, load, voltages, frequency, temperature, battery date/age, self-test result, last transfer reason, model/serial/firmware).
 - UPS Monitor: new triggers (on battery, back on mains, low battery, battery needs replacing, overload, output off, self-test failed, data unavailable, data restored).
