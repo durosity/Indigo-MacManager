@@ -191,6 +191,9 @@ When opening an issue, please include:
 
 ## Changelog
 
+### v1.6.6
+- UPS Monitor: fixed false "on battery" alerts and triggers. APC units briefly report `DISCHRG` while still on mains during their battery top-up cycle; only the `OB` flag now counts as on battery, and `DISCHRG` on its own shows as "Discharging" in the readable status.
+
 ### v1.6.5
 - Fixed 12 actions that did nothing because they weren't wired to their handlers (Indigo logged "plugin does not have a <CallbackMethod> specified"): Restart Application, Kill Process, Eject Volume, Mount Volume, Sleep, Restart, Shut Down, Run Shell Command, Set System Volume, Mute, Lock Screen, Read Clipboard.
 

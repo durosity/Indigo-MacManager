@@ -1159,7 +1159,10 @@ class Plugin(indigo.PluginBase):
         charge  = u["charge"] if u["charge"] is not None else 0.0
         runtime = u["runtime_sec"]
 
-        on_battery  = "OB" in flags or "DISCHRG" in flags
+        # Only OB means running on battery. APC units briefly report DISCHRG while
+        # still on mains (battery top-up/float cycle), which is not a power event.
+        on_battery  = "OB" in flags
+        discharging = "DISCHRG" in flags
         output_off  = "OFF" in flags
         overload    = "OVER" in flags
         replace_flg = "RB" in flags
@@ -1210,6 +1213,8 @@ class Plugin(indigo.PluginBase):
             words.append("Online")
         if charging:
             words.append("Charging")
+        elif discharging and not on_battery:
+            words.append("Discharging")
         if "LB" in flags:
             words.append("Low battery")
         if replace_flg:
